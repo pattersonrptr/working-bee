@@ -65,6 +65,16 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   `hasTrustDialogAccepted` is set in `~/.claude.json`). Plugins and hooks still load, so only the permissions
   differ. Fix: open the folder once with `claude` and accept the dialog before testing non-interactively.
 
+## Orchestration
+
+- **`claude --bg` in a folder never opened interactively fails** (verified 2026-12-06): "Workspace not trusted. Run
+  `claude` in <folder> once and accept the trust prompt, then retry." A fresh clone needs one interactive
+  `claude` before `/deliver` can start sessions there.
+- **A workflow cannot wait for the user** (docs, 2026-12-06): "no mid-run user input". Anything with an approval
+  step in the middle, such as `/slice`, has to run in a session.
+- **Worktrees branch from the remote's default branch, not from your `HEAD`** (docs, 2026-12-06), for `claude -w`,
+  background sessions and `isolation: worktree` alike. Unpushed commits on your branch are not there.
+
 ## Skills
 
 - **A skill that interviews the user cannot do so in `claude -p`** (2026-11-24). For headless tests, put the answers
