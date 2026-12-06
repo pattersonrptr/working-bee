@@ -81,6 +81,12 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   has nothing there. Budget the time, and keep secrets out of the session's reach on purpose.
 - **Two sessions that start the Docker stack fight over the same ports** (2026-12-06). Each worktree is its own
   checkout, but the compose file maps the same host ports. Run one slice's end-to-end check at a time.
+- **Containers that bind-mount a worktree leave root-owned files in it** (2026-12-06): logs and `__pycache__`
+  written by a container running as root. `claude rm` then fails with a permission error. Remove them with the
+  same image: `docker run --rm -v "$PWD/.claude/worktrees:/w" --entrypoint rm <image> -rf /w/<name>`.
+- **`docker compose up -d` from the main checkout starts every service** (2026-12-06), including ones the session
+  never started (in Garimpei: the scraper and its scheduler, which would collect from the stores). Restart only the
+  services that were running: `docker compose up -d <service> ...`.
 - **A workflow cannot wait for the user** (docs, 2026-12-06): "no mid-run user input". Anything with an approval
   step in the middle, such as `/slice`, has to run in a session.
 - **Worktrees branch from the remote's default branch, not from your `HEAD`** (docs, 2026-12-06), for `claude -w`,

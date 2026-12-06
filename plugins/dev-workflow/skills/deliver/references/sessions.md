@@ -64,7 +64,10 @@ prints nothing) and give QA the new hash. After the push, merge, never rebase.
 - Two sessions that start the Docker stack fight over the same host ports. One end-to-end check at a time; a
   session that sees the ports taken should wait.
 - A stack started from a worktree uses that worktree's files. Restart it from the main checkout before removing
-  the worktree.
+  the worktree, naming only the services that were running (`docker compose up -d <service> ...`): a bare
+  `up -d` starts every service, schedulers included.
+- Containers running as root leave root-owned files in a bind-mounted worktree, and `claude rm` fails. Remove
+  them with the same image: `docker run --rm -v "$PWD/.claude/worktrees:/w" --entrypoint rm <image> -rf /w/<name>`.
 
 ## Cost
 
