@@ -7,17 +7,18 @@ Claude Code plugins for a developer who works solo but wants the habits of a tea
 expensive mistakes, project memory that turns errors into rules, a one-command project bootstrap, reviewer
 subagents and parallel orchestration. Configure once, reuse in every repository.
 
-**Status:** early. `core` and `memory` work; the rest is on the [roadmap](docs/roadmap.md).
+**Status:** phases 0 to 4 of the [roadmap](docs/roadmap.md) are done; phase 5 (orchestration) is in progress.
 
 ## Plugins
 
 | Plugin | What it gives you | Status |
 |---|---|---|
-| [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings` | ✅ 0.1.0 |
+| [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings` | ✅ 0.1.2 |
 | [`memory`](plugins/memory/) | `/memory:learn` (a mistake becomes a one-line rule), `/memory:gotcha`, `/memory:agents-md init\|audit\|update` | ✅ 0.1.0 |
-| `bootstrap` | `/bootstrap`: a new repository configured in minutes | planned |
-| `dev-workflow` | planner, implementer, QA and adversarial reviewer subagents; `/plan`, `/slice`, `/review`, `/deliver` | planned |
-| `python-backend`, `privacy` | stack and privacy "hats" a project switches on | planned |
+| [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: a new repository configured in minutes | ✅ 0.1.1 |
+| [`dev-workflow`](plugins/dev-workflow/) | planner, implementer, QA and reviewer subagents; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` runs slices in parallel background sessions | ✅ 0.2.0 (`/deliver` in progress) |
+| [`python-backend`](plugins/python-backend/) | the Python hat: ruff after every edit, a test skill | ✅ 0.1.0 |
+| [`privacy`](plugins/privacy/) | asks before sensitive terms or personal data leave through files, commits, pushes or `gh` | ✅ 0.2.0 |
 
 ## Install
 

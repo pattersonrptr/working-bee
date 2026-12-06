@@ -3,7 +3,7 @@
 > **working bee** (Australian and British English) is a mutirão: people who get together to do, for free, a job
 > nobody would finish alone. Here the neighbours are agents, and the barn is your project.
 
-Living document. Status on 2026-11-24: **phases 0 to 4 done**; phase 5 next. The repository is public.
+Living document. Status on 2026-12-06: **phases 0 to 4 done**; phase 5 in progress. The repository is public.
 
 ## 1. Goals
 
@@ -84,7 +84,7 @@ working-bee/
 | **core** ✅ | Hooks: dangerous commands, secret files, protected branches, frozen paths, "ask" for the guardrails' own config; session brief; git facts before compaction. Skill `/core:audit-settings` | protected branches; per project in `.claude/working-bee.json` | the author's own project hooks, generalized |
 | **memory** ✅ | Skills `/memory:learn` (mistake → one-line rule in AGENTS.md), `/memory:gotcha`, `/memory:agents-md init\|audit\|update` | target file, gotchas file | the learn-from-mistakes idea |
 | **bootstrap** ✅ | Skill `/bootstrap`: asks the stack and hats, writes AGENTS.md, CLAUDE.md, `.claude/settings.json` (marketplace + plugins + base permissions), `docs/gotchas.md`, PR template, privacy pre-commit (copy of `tools/privacy_check.py`) | none (YAGNI) | |
-| **dev-workflow** ✅ | Agents: `planner`, `plan-analyst` (pragmatic, sceptic, security lenses), `implementer`, `qa`, `correctness-reviewer`, `security-reviewer`, `architecture-reviewer` (the project's written rules only), `adversarial-reviewer`. Skills: `/plan` (plan → GitHub Issues), `/slice` (tests-first slice → PR), `/review` (parallel reviewers + adversarial pass), `/quiz`, `/dependabot-triage`; `/deliver` in phase 5 | none yet; models fixed per role ([ADR 0006](decisions/0006-review-by-a-team.md)) | the author's project skills and agent, generalized |
+| **dev-workflow** ✅ | Agents: `planner`, `plan-analyst` (pragmatic, sceptic, security lenses), `implementer`, `qa`, `correctness-reviewer`, `security-reviewer`, `architecture-reviewer` (the project's written rules only), `adversarial-reviewer`. Skills: `/plan` (plan → GitHub Issues), `/slice` (tests-first slice → PR), `/review` (parallel reviewers + adversarial pass), `/quiz`, `/dependabot-triage`, `/deliver` (one background session per slice, [ADR 0007](decisions/0007-deliver-with-background-sessions.md)) | none yet; models fixed per role ([ADR 0006](decisions/0006-review-by-a-team.md)) | the author's project skills and agent, generalized |
 | **python-backend** ✅ | Post-edit hook: `ruff check --fix` + `ruff format`. Test skill (detects poetry/uv/pytest) | runner (auto, venv, uv, poetry, path) | the author's project hook |
 | **privacy** ✅ | Hook that asks before sensitive terms (lists outside the repo, [ADR 0004](decisions/0004-privacy-term-lists.md)) or personal data found by detectors ([ADR 0005](decisions/0005-privacy-asks-and-detects.md)) leave through writes, commits, pushes and `gh`/`curl` text; per-project approvals; `/privacy:terms` adds and suggests terms. The pre-commit comes from `/bootstrap` | personal terms file, detectors on/off | the author's privacy pre-commit hooks |
 | **scraping** (phase 7) | Guardrails and skill for ethical collection: robots.txt, human pace, daily limits, personal data | limits | |
@@ -119,9 +119,32 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 | 2. memory | ✅ 2026-11-24: a private project got its AGENTS.md from `/memory:agents-md init`; a real mistake became a rule with `/memory:learn`; history audit clean |
 | 3. bootstrap + hats | ✅ 2026-11-24, validated by the author: `privacy` in two private projects (0.1.0, then 0.2.0 asks instead of blocking); `/bootstrap` on an empty repository and on one with `CLAUDE.md` but no `AGENTS.md` (rules migrated, none lost). Merged in PR #2 |
 | 4. dev-workflow | ✅ 2026-11-24, validated in Garimpei: a real bug went `/dev-workflow:plan` (3 issues; the analysts changed the approach) → `/dev-workflow:slice` (tests approved, implementer, QA, review, Postgres check) → PR, green CI, merged by the author. The project's own architecture reviewer still caught a point the plugin's missed; lessons went back into the agents. `/quiz` and `/dependabot-triage` were tested headless only |
-| 5. Orchestration | — |
+| 5. Orchestration | in progress: `/deliver` validated in Garimpei (issues #312 and #313 built in parallel, PRs #314 and #315 merged; the second branch took the first's merge and resolved the conflict). Left: the agent-team experiment |
 | 6. Quality and launch | — |
 | 7. Optional | — |
+
+### Phase 5: findings from the real test (2026-12-06, fixed in `/deliver` the same day)
+
+`/dev-workflow:deliver 312 313` in Garimpei: two admin screens, one background session each.
+
+- **Worked as designed:** independence check and warning about shared translation files; each session in its own
+  worktree on the issue's branch, the main checkout untouched; each stopped for test approval; **`/slice` asked
+  before pushing** (the background sessions' own habit of pushing did not win).
+- **Too many tabs.** One tab ran `/deliver` and one per session answered questions. One tab with `claude agents`
+  is enough (pick a session, answer, `←` back), and the `/deliver` tab can be closed. Fixed: `/deliver` ends by
+  saying so.
+- **`/deliver` asked for the OK without showing the commands** that ADR 0007 says it shows. Fixed.
+- **Thin issues make chatty sessions.** The two issues were written by hand, not with `/dev-workflow:plan`. The
+  sessions stopped for questions the plan would have asked up front: promoting to admin already existed (`PUT
+  /users/{id}`), old end-to-end tests that assert the old screen were missing from "Touches", what the alert
+  count counts. Fixed: `/deliver` warns about issues without "Acceptance" or "Touches" and offers `/plan`.
+- **Joining the work went well.** After PR #314 merged, the second session rebased onto `main` (not yet pushed,
+  so safe), resolved the only conflict (a line of the plan doc) and kept its approved tests byte for byte. The
+  reference now says when a rebase is fine and when only a merge is.
+- **The sessions found real issues out of scope** (a race that allows two active subscriptions, admin lockout)
+  and filed them as issues #316 to #318 with the author's OK.
+- **A new machine needs the project's environment first.** On a machine where the project never ran, the first
+  end-to-end check rebuilt the Docker stack from scratch (15 to 20 minutes) and had no `.env`.
 
 ## 6. Quality
 
@@ -144,10 +167,12 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 
 ## 8. Risks and open questions
 
-- **Agent teams** (checked 2026-11-24): they exist, are experimental and off by default
-  (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`). Phase 5 treats them as an experiment, with no promises.
-- **Scripted workflows** (checked 2026-11-24): plugins can ship `workflows/*.js` (in the official plugin
-  reference). To be studied in phase 5.
+- **Agent teams** (checked 2026-12-06): experimental, off by default (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`),
+  interactive only, and teammates share one checkout. Not used by `/deliver` (ADR 0007); phase 5 still runs one
+  experiment, with no promises.
+- **Scripted workflows** (checked 2026-12-06): plugins can ship `workflows/*.js`, which run many agents in
+  parallel but cannot stop for the user. A fit for work with no approval step (a parallel `/review`), not for
+  `/slice`.
 - ~~Python on Windows~~ **solved** (ADR 0002): `python3` was the Microsoft Store stub, which exits 49 and silently
   disables the guard. The `run.sh` launcher probes for and caches a real Python.
 - ~~Per-project rules~~ **solved** (ADR 0003): `userConfig` is user-level, so project rules live in
@@ -161,6 +186,14 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 - **Bee-themed plugin names** (such as `hive` for orchestration): leaning towards functional names, with the theme
   only in the README and the logo.
 - **`voice`:** is a Windows-only skill worth publishing? Postponed on 2026-11-24, still open.
+- **Privacy without a term list** (idea, 2026-12-06, postponed): the term lists live outside any repository on
+  purpose ([ADR 0004](decisions/0004-privacy-term-lists.md)), so nothing carries them to a second machine. Idea:
+  instead of listing values ("João"), describe the categories that must not leave (people from private life,
+  codenames, internal teams, non-public clients) and let a model judge, through a `prompt` hook, only at the exits
+  (commit, push, `gh`). A name pattern alone would not do: authors, public figures and words like "Rosa" would
+  fire all the time. Trade-offs: probabilistic, costs a model call per exit, and the docs list only allow or block
+  for prompt hooks (no "ask", which [ADR 0005](decisions/0005-privacy-asks-and-detects.md) chose). Lists would
+  become optional, for what must be caught every time.
 
 ## 9. References
 

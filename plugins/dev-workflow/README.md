@@ -89,6 +89,32 @@ Takes one slice from branch to pull request, tests first.
 
 The test and verification commands come from the project's `AGENTS.md`.
 
+## `/dev-workflow:deliver`
+
+Several independent slices at the same time, each in its own background session and worktree.
+
+```
+/dev-workflow:deliver 41 42     # start one session per issue
+/dev-workflow:deliver status    # sessions, branches and PRs in one table
+```
+
+1. **Checks independence.** An issue that depends on another open issue waits. Two issues that touch the same files
+   both start, with a warning that the second PR will need `main` merged in.
+2. **Starts one background session per issue** (`claude --bg -w slice-<n> --name slice-<n>`), each running `/dev-workflow:slice`
+   in its own worktree under `.claude/worktrees/`. At most three without asking.
+3. **You approve each slice's tests in its session**, all from one terminal tab: `claude agents` lists the
+   sessions and shows which ones are waiting; Enter opens one, `←` goes back. Each session also asks before
+   pushing. The tab that ran `/deliver` can be closed.
+4. **`status`** shows each session's state and PR. After a merge, it tells which other branches need `main`
+   merged in and offers the follow-up command.
+
+Why background sessions and not subagents, workflows or agent teams: `/slice` stops for your approval, and only a
+session can wait for you. See [ADR 0007](../../docs/decisions/0007-deliver-with-background-sessions.md).
+
+Plan first: issues from `/dev-workflow:plan` (with "Acceptance" and "Touches") keep the sessions from stopping
+with questions in the middle. The folder must be trusted once: run `claude` in it and accept the prompt. Each session costs as much as a
+`/slice`; parallel saves time, not tokens.
+
 ## `/dev-workflow:quiz`
 
 "Defend every line": the change is quizzed before you merge or present it.

@@ -65,6 +65,33 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   `hasTrustDialogAccepted` is set in `~/.claude.json`). Plugins and hooks still load, so only the permissions
   differ. Fix: open the folder once with `claude` and accept the dialog before testing non-interactively.
 
+## Orchestration
+
+- **`claude --bg` in a folder never opened interactively fails** (verified 2026-12-06): "Workspace not trusted. Run
+  `claude` in <folder> once and accept the trust prompt, then retry." A fresh clone needs one interactive
+  `claude` before `/deliver` can start sessions there.
+- **A background session gets its worktree only before its first file edit** (verified 2026-12-06). Until then its
+  commands run in the main checkout, on your branch: a `git switch` there moves your checkout. `claude --bg -w
+  <name>` creates the worktree up front.
+- **`claude rm` removes a session's worktree but keeps its branches** (verified 2026-12-06), both
+  `worktree-<name>` and any branch the session created. It refuses while the worktree has uncommitted changes.
+- **`.claude/worktrees/` shows up as untracked** unless it is in `.gitignore` (2026-12-06).
+- **A worktree starts without dependencies or local files** (2026-12-06): no `node_modules`, no `.venv`, no `.env`.
+  Each background session installs them before its tests, and anything that reads `.env` (test accounts, keys)
+  has nothing there. Budget the time, and keep secrets out of the session's reach on purpose.
+- **Two sessions that start the Docker stack fight over the same ports** (2026-12-06). Each worktree is its own
+  checkout, but the compose file maps the same host ports. Run one slice's end-to-end check at a time.
+- **Containers that bind-mount a worktree leave root-owned files in it** (2026-12-06): logs and `__pycache__`
+  written by a container running as root. `claude rm` then fails with a permission error. Remove them with the
+  same image: `docker run --rm -v "$PWD/.claude/worktrees:/w" --entrypoint rm <image> -rf /w/<name>`.
+- **`docker compose up -d` from the main checkout starts every service** (2026-12-06), including ones the session
+  never started (in Garimpei: the scraper and its scheduler, which would collect from the stores). Restart only the
+  services that were running: `docker compose up -d <service> ...`.
+- **A workflow cannot wait for the user** (docs, 2026-12-06): "no mid-run user input". Anything with an approval
+  step in the middle, such as `/slice`, has to run in a session.
+- **Worktrees branch from the remote's default branch, not from your `HEAD`** (docs, 2026-12-06), for `claude -w`,
+  background sessions and `isolation: worktree` alike. Unpushed commits on your branch are not there.
+
 ## Skills
 
 - **A skill that interviews the user cannot do so in `claude -p`** (2026-11-24). For headless tests, put the answers
