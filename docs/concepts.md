@@ -119,7 +119,7 @@ Checked against the docs and CLI 2.1.337 on 2026-12-06.
 | **Subagents** | Agent calls inside one session; several in one message run in parallel. `isolation: "worktree"` (in the agent file or on the call) gives each its own checkout | no | parallel search, review, analysis |
 | **Workflows** | `workflows/*.js` in a plugin: `agent()`, `parallel()`, `pipeline()`, `phase()`; up to 16 agents at once by default; runs as `/<plugin>:<name>` | no: no mid-run input | large fan-out with no approval step |
 | **Background sessions** | `claude --bg "<prompt>"` starts a full session and returns; `claude agents` lists them, `claude attach` opens one | yes: it waits as `blocked` | long work that needs the user now and then: `/deliver` |
-| **Agent teams** | a lead and named teammates with a shared task list and messages; `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | through the lead | experiments: interactive only, one shared checkout |
+| **Agent teams** | a lead and named teammates with a shared task list and messages; `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | through the lead | not used here: in the 2026-12-06 experiment, peers confirmed every finding (see below) |
 
 - **Worktrees** keep parallel writers apart. `claude -w <name>` creates `.claude/worktrees/<name>/` on branch
   `worktree-<name>`; a background session without `-w` gets one only before its first file edit. The base is the remote's default branch
@@ -133,6 +133,11 @@ Checked against the docs and CLI 2.1.337 on 2026-12-06.
 - **Choosing:** if the work must stop for a human, only a session can wait. That is why `/deliver` starts one
   background session per slice instead of fanning out subagents
   ([ADR 0007](decisions/0007-deliver-with-background-sessions.md)).
+- **Peers are not adversaries.** In the agent-team experiment, three `sonnet` reviewers re-reviewed a merged
+  Garimpei PR and challenged each other's findings by message. They found one thing `/review` had missed (a
+  stale architecture diagram) but refuted nothing. On the same PR, `/review`'s dedicated adversarial pass
+  refuted three of four findings. A reviewer whose only job is to disprove beats colleagues asked to check each
+  other.
 - **Model-judged hooks:** besides `command`, hooks can be `prompt` (one model call) or `agent` (a subagent with
   tools) and answer `{"ok": false, "reason": ...}`. The docs show only allow or block for them, no "ask".
 

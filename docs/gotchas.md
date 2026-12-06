@@ -87,6 +87,13 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **`docker compose up -d` from the main checkout starts every service** (2026-12-06), including ones the session
   never started (in Garimpei: the scraper and its scheduler, which would collect from the stores). Restart only the
   services that were running: `docker compose up -d <service> ...`.
+- **Agent teams came without the shared task list** (verified 2026-12-06, CLI 2.1.337, with
+  `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`). The lead started named background agents that talk through
+  `SendMessage`, but neither the lead nor the teammates had `TaskCreate`, `TaskUpdate` or `TaskList`, which the
+  docs describe as the team's core. Check which tools the lead really has before designing around the docs.
+- **Teammates cannot wait for each other** (2026-12-06). They end their turn early; a new message wakes them from
+  their history. Expect several partial reports per teammate, some saying "no reply yet" while the reply sits in
+  the queue.
 - **A workflow cannot wait for the user** (docs, 2026-12-06): "no mid-run user input". Anything with an approval
   step in the middle, such as `/slice`, has to run in a session.
 - **Worktrees branch from the remote's default branch, not from your `HEAD`** (docs, 2026-12-06), for `claude -w`,
