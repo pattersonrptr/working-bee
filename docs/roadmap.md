@@ -119,9 +119,27 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 | 2. memory | ✅ 2026-11-24: a private project got its AGENTS.md from `/memory:agents-md init`; a real mistake became a rule with `/memory:learn`; history audit clean |
 | 3. bootstrap + hats | ✅ 2026-11-24, validated by the author: `privacy` in two private projects (0.1.0, then 0.2.0 asks instead of blocking); `/bootstrap` on an empty repository and on one with `CLAUDE.md` but no `AGENTS.md` (rules migrated, none lost). Merged in PR #2 |
 | 4. dev-workflow | ✅ 2026-11-24, validated in Garimpei: a real bug went `/dev-workflow:plan` (3 issues; the analysts changed the approach) → `/dev-workflow:slice` (tests approved, implementer, QA, review, Postgres check) → PR, green CI, merged by the author. The project's own architecture reviewer still caught a point the plugin's missed; lessons went back into the agents. `/quiz` and `/dependabot-triage` were tested headless only |
-| 5. Orchestration | in progress: `/deliver` written (ADR 0007), not yet run for real |
+| 5. Orchestration | in progress: `/deliver` written (ADR 0007); real test running in Garimpei (issues #312, #313), findings below |
 | 6. Quality and launch | — |
 | 7. Optional | — |
+
+### Phase 5: findings from the real test (2026-12-06)
+
+`/dev-workflow:deliver 312 313` in Garimpei: two admin screens, one background session each.
+
+- **Worked as designed:** independence check and warning about shared translation files; each session in its own
+  worktree on the issue's branch, the main checkout untouched; each stopped for test approval; **`/slice` asked
+  before pushing** (the background sessions' own habit of pushing did not win).
+- **Too many tabs.** One tab ran `/deliver` and one per session answered questions. One tab with `claude agents`
+  is enough (pick a session, answer, `←` back), and the `/deliver` tab can be closed. To fix: `/deliver` ends by
+  saying so.
+- **`/deliver` asked for the OK without showing the commands** that ADR 0007 says it shows. To fix in the skill.
+- **Thin issues make chatty sessions.** The two issues were written by hand, not with `/dev-workflow:plan`. The
+  sessions stopped for questions the plan would have asked up front: promoting to admin already existed (`PUT
+  /users/{id}`), old end-to-end tests that assert the old screen were missing from "Touches", what the alert
+  count counts. Use `/plan` before `/deliver`.
+- **A new machine needs the project's environment first.** On a machine where the project never ran, the first
+  end-to-end check rebuilt the Docker stack from scratch (15 to 20 minutes) and had no `.env`.
 
 ## 6. Quality
 

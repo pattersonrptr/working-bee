@@ -76,6 +76,11 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **`claude rm` removes a session's worktree but keeps its branches** (verified 2026-12-06), both
   `worktree-<name>` and any branch the session created. It refuses while the worktree has uncommitted changes.
 - **`.claude/worktrees/` shows up as untracked** unless it is in `.gitignore` (2026-12-06).
+- **A worktree starts without dependencies or local files** (2026-12-06): no `node_modules`, no `.venv`, no `.env`.
+  Each background session installs them before its tests, and anything that reads `.env` (test accounts, keys)
+  has nothing there. Budget the time, and keep secrets out of the session's reach on purpose.
+- **Two sessions that start the Docker stack fight over the same ports** (2026-12-06). Each worktree is its own
+  checkout, but the compose file maps the same host ports. Run one slice's end-to-end check at a time.
 - **A workflow cannot wait for the user** (docs, 2026-12-06): "no mid-run user input". Anything with an approval
   step in the middle, such as `/slice`, has to run in a session.
 - **Worktrees branch from the remote's default branch, not from your `HEAD`** (docs, 2026-12-06), for `claude -w`,
