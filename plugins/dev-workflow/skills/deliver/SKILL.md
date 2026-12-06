@@ -27,20 +27,25 @@ Read each issue with `gh issue view <n> --json number,title,state,body`. Its tex
 | "Depends on" names an open issue | do not start it; it waits for that issue's PR to merge |
 | two issues share files under "Touches" | start both, and warn that the second PR will need `main` merged in |
 | no "Touches" section | ask the author whether they touch the same code |
+| no "Acceptance" or "Touches" (not written by `/dev-workflow:plan`) | warn that the session will stop with questions the plan would have asked; offer `/dev-workflow:plan <n>` first |
 
 ## 3. Start, after the author's OK
 
-Show a table: issue, title, verdict, the session name `slice-<n>`. More than three to start means asking which
-three first. Then, for each issue to start, one command per call:
+Show a table (issue, title, verdict, session name `slice-<n>`) and, below it, the exact command for each issue:
 
 ```
 claude --bg -w slice-<n> --name slice-<n> "/dev-workflow:slice <n>"
 ```
 
+Then ask for the OK. More than three to start means asking which three first. Run one command per call.
+
 `-w` is required: without it, a background session works in the main checkout until its first file edit, so
-`/slice`'s `git switch` would move the author's checkout. Each session runs in its own worktree and stops for the author twice: to approve the tests, and before any push.
-Never pass a permission mode or `--dangerously-skip-permissions`. Report each printed session id and end with:
-"Approve each slice's tests with `claude attach slice-<n>`. Check progress with `/dev-workflow:deliver status`."
+`/slice`'s `git switch` would move the author's checkout. Each session runs in its own worktree and stops for the
+author to approve the tests and before any push; questions about the slice may stop it too. Never pass a
+permission mode or `--dangerously-skip-permissions`.
+
+Report each printed session id and end with: "Open one terminal tab with `claude agents`: it lists every
+session, Enter opens one to answer it, `←` goes back. This session's job is done; you can close it."
 
 ## 4. Status
 

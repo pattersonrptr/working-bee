@@ -50,7 +50,9 @@ waits for the author like any other.
   file edit (verified 2026-12-06). `/slice` switches branches before it edits anything, so without `-w` it would
   move the author's checkout, and parallel sessions would share it.
 - Background sessions have their own git habits in the docs (they commit, and may push and open draft pull
-  requests on a branch other than the default). `/slice` asks before pushing; the real test checks that its rule
-  wins.
+  requests on a branch other than the default). In the real test (Garimpei, 2026-12-06) both sessions asked
+  before pushing and before merging: `/slice`'s rule won.
+- One tab is enough: `claude agents` lists the sessions and opens any of them. The first real test used one tab
+  per session, which the author found tiring.
 - Subagents with `isolation: "worktree"` and workflows remain good for parallel work that needs no stop: search,
   review, audits.

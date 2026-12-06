@@ -10,7 +10,8 @@ research preview: re-check the docs when a command fails.
 | start a slice | `claude --bg -w slice-<n> --name slice-<n> "/dev-workflow:slice <n>"` |
 | list sessions (for scripts) | `claude agents --json` (`--all` adds finished ones) |
 | list sessions (for people) | `claude agents` |
-| open one, to answer it | `claude attach slice-<n>` |
+| see all and answer any, from one tab | `claude agents` (Enter opens a session, `←` goes back) |
+| open one directly | `claude attach slice-<n>` (`←` back to the list, `Ctrl+Z` back to the shell; never `/exit`) |
 | recent output | `claude logs slice-<n>` |
 | send a follow-up | `claude --resume <sessionId> --bg "<prompt>"` |
 | stop one | `claude stop slice-<n>` |
@@ -51,6 +52,19 @@ claude --resume <B's sessionId> --bg "main changed: PR #<A> merged. Merge origin
 ```
 
 A conflict inside an approved test file is the author's decision, as in `/slice`.
+
+Before the branch is pushed, a rebase onto `origin/main` is fine and keeps the history short; the approval
+commit gets a new hash: check that its test files match the old commit's (`git diff --stat <old> <new> -- <files>`
+prints nothing) and give QA the new hash. After the push, merge, never rebase.
+
+## Environment
+
+- A worktree starts without `node_modules`, `.venv` or `.env`: each session installs dependencies, and anything
+  that needs `.env` (test accounts) is missing.
+- Two sessions that start the Docker stack fight over the same host ports. One end-to-end check at a time; a
+  session that sees the ports taken should wait.
+- A stack started from a worktree uses that worktree's files. Restart it from the main checkout before removing
+  the worktree.
 
 ## Cost
 
