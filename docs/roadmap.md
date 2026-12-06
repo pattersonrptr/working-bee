@@ -3,7 +3,7 @@
 > **working bee** (Australian and British English) is a mutirão: people who get together to do, for free, a job
 > nobody would finish alone. Here the neighbours are agents, and the barn is your project.
 
-Living document. Status on 2026-12-06: **phases 0 to 4 done**; phase 5 in progress. The repository is public.
+Living document. Status on 2026-12-06: **phases 0 to 5 done**; phase 6 next. The repository is public.
 
 ## 1. Goals
 
@@ -119,7 +119,7 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 | 2. memory | ✅ 2026-11-24: a private project got its AGENTS.md from `/memory:agents-md init`; a real mistake became a rule with `/memory:learn`; history audit clean |
 | 3. bootstrap + hats | ✅ 2026-11-24, validated by the author: `privacy` in two private projects (0.1.0, then 0.2.0 asks instead of blocking); `/bootstrap` on an empty repository and on one with `CLAUDE.md` but no `AGENTS.md` (rules migrated, none lost). Merged in PR #2 |
 | 4. dev-workflow | ✅ 2026-11-24, validated in Garimpei: a real bug went `/dev-workflow:plan` (3 issues; the analysts changed the approach) → `/dev-workflow:slice` (tests approved, implementer, QA, review, Postgres check) → PR, green CI, merged by the author. The project's own architecture reviewer still caught a point the plugin's missed; lessons went back into the agents. `/quiz` and `/dependabot-triage` were tested headless only |
-| 5. Orchestration | in progress: `/deliver` validated in Garimpei (issues #312 and #313 built in parallel, PRs #314 and #315 merged; the second branch took the first's merge and resolved the conflict). Left: the agent-team experiment |
+| 5. Orchestration | ✅ 2026-12-06: `/deliver` validated in Garimpei (issues #312 and #313 built in parallel, PRs #314 and #315 merged; the second branch took the first's merge and resolved the conflict). Agent-team experiment done: not adopted (findings below) |
 | 6. Quality and launch | — |
 | 7. Optional | — |
 
@@ -167,9 +167,12 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 
 ## 8. Risks and open questions
 
-- **Agent teams** (checked 2026-12-06): experimental, off by default (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`),
-  interactive only, and teammates share one checkout. Not used by `/deliver` (ADR 0007); phase 5 still runs one
-  experiment, with no promises.
+- **Agent teams** (tried 2026-12-06): not adopted. A three-reviewer team re-reviewed Garimpei PR #315 in about
+  two minutes, read-only. It found one thing `/review` had missed (a stale architecture diagram), but the peers
+  confirmed every finding and refuted none, while `/review`'s adversarial pass refuted three of four on the same
+  PR. The shared task list was missing, teammates could not wait for replies, and read-only rested only on the
+  prompt (general-purpose agents can edit). Revisit when teams leave experimental, with a target that has a
+  planted bug, to test whether peers ever refute.
 - **Scripted workflows** (checked 2026-12-06): plugins can ship `workflows/*.js`, which run many agents in
   parallel but cannot stop for the user. A fit for work with no approval step (a parallel `/review`), not for
   `/slice`.
