@@ -122,7 +122,7 @@ Checked against the docs and CLI 2.1.337 on 2026-12-06.
 | **Agent teams** | a lead and named teammates with a shared task list and messages; `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` | through the lead | experiments: interactive only, one shared checkout |
 
 - **Worktrees** keep parallel writers apart. `claude -w <name>` creates `.claude/worktrees/<name>/` on branch
-  `worktree-<name>`; background sessions get one by default. The base is the remote's default branch
+  `worktree-<name>`; a background session without `-w` gets one only before its first file edit. The base is the remote's default branch
   (`worktree.baseRef: "fresh"`), not your `HEAD`.
 - **Status from outside:** `claude agents --json` is the supported interface (`state`: `working`, `blocked`,
   `done`, `failed`, `stopped`). The files under `~/.claude/jobs/` are not.

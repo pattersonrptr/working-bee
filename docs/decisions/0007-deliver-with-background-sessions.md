@@ -28,9 +28,9 @@ its session (`claude agents`, `claude attach <name>`). `/deliver` itself:
 1. **Checks independence first.** An issue that depends on another open issue is not started. Two issues that
    touch the same files may start, with a warning that the second PR will need `main` merged in after the first
    merges.
-2. **Starts the sessions** with `claude --bg --name slice-<issue> "/dev-workflow:slice <issue>"`, after showing the
-   commands. It starts no more than three at a time without asking, because each session costs as much as a full
-   `/slice`.
+2. **Starts the sessions** with `claude --bg -w slice-<issue> --name slice-<issue> "/dev-workflow:slice <issue>"`,
+   after showing the commands. `-w` creates the worktree up front (see Consequences). It starts no more than three
+   at a time without asking, because each session costs as much as a full `/slice`.
 3. **Reports status** on request (`/dev-workflow:deliver status`): each session's state from
    `claude agents --json`, each branch's pull request from `gh pr list`. When a pull request merges, it says which
    other branches need `main` merged in, and how to ask their sessions to do it.
@@ -46,6 +46,9 @@ waits for the author like any other.
   table. That is the price of keeping the stop.
 - Background sessions need the folder to be trusted once interactively; in a script, an untrusted folder fails
   with "Workspace not trusted" (verified 2026-12-06).
+- A background session without `-w` starts in the main checkout and moves to a worktree only before its first
+  file edit (verified 2026-12-06). `/slice` switches branches before it edits anything, so without `-w` it would
+  move the author's checkout, and parallel sessions would share it.
 - Background sessions have their own git habits in the docs (they commit, and may push and open draft pull
   requests on a branch other than the default). `/slice` asks before pushing; the real test checks that its rule
   wins.

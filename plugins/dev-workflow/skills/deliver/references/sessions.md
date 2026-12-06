@@ -7,14 +7,15 @@ research preview: re-check the docs when a command fails.
 
 | Goal | Command |
 |---|---|
-| start a slice | `claude --bg --name slice-<n> "/dev-workflow:slice <n>"` |
+| start a slice | `claude --bg -w slice-<n> --name slice-<n> "/dev-workflow:slice <n>"` |
 | list sessions (for scripts) | `claude agents --json` (`--all` adds finished ones) |
 | list sessions (for people) | `claude agents` |
 | open one, to answer it | `claude attach slice-<n>` |
 | recent output | `claude logs slice-<n>` |
 | send a follow-up | `claude --resume <sessionId> --bg "<prompt>"` |
 | stop one | `claude stop slice-<n>` |
-| remove a finished one and its worktree, when safe | `claude rm <id>` |
+| remove a finished one and its worktree, when safe | `claude rm <id>` (refuses while the worktree has uncommitted changes; keeps the branches) |
+| delete a merged branch | `git branch -d <branch>` and `git branch -d worktree-slice-<n>` |
 
 Never read `~/.claude/jobs/`: the docs say it is not a stable interface.
 
@@ -31,9 +32,15 @@ Other fields used: `name`, `id`, `sessionId`, `cwd`, `waitingFor`.
 
 ## Worktrees
 
-A background session works in its own worktree under `.claude/worktrees/`, branched from the default branch on
-the remote (`worktree.baseRef: "fresh"`). `/slice` then creates the issue's branch there. Make sure
-`.claude/worktrees/` is git-ignored, or the main checkout shows the worktrees as untracked files.
+Verified on 2026-12-06 (CLI 2.1.337):
+
+- `claude --bg -w slice-<n>` starts the session in `.claude/worktrees/slice-<n>/`, on branch `worktree-slice-<n>`,
+  branched from the default branch on the remote (`worktree.baseRef: "fresh"`). `/slice` then creates the issue's
+  branch there; the main checkout does not move.
+- Without `-w`, the session starts in the main checkout and only moves to a worktree before its first file
+  edit. Commands before that (`git switch`) would run in the author's checkout.
+- The session uses the author's default permission mode.
+- Keep `.claude/worktrees/` in `.gitignore`, or the main checkout shows the worktrees as untracked files.
 
 ## After a merge: update the other branches
 

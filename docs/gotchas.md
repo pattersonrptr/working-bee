@@ -70,6 +70,12 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **`claude --bg` in a folder never opened interactively fails** (verified 2026-12-06): "Workspace not trusted. Run
   `claude` in <folder> once and accept the trust prompt, then retry." A fresh clone needs one interactive
   `claude` before `/deliver` can start sessions there.
+- **A background session gets its worktree only before its first file edit** (verified 2026-12-06). Until then its
+  commands run in the main checkout, on your branch: a `git switch` there moves your checkout. `claude --bg -w
+  <name>` creates the worktree up front.
+- **`claude rm` removes a session's worktree but keeps its branches** (verified 2026-12-06), both
+  `worktree-<name>` and any branch the session created. It refuses while the worktree has uncommitted changes.
+- **`.claude/worktrees/` shows up as untracked** unless it is in `.gitignore` (2026-12-06).
 - **A workflow cannot wait for the user** (docs, 2026-12-06): "no mid-run user input". Anything with an approval
   step in the middle, such as `/slice`, has to run in a session.
 - **Worktrees branch from the remote's default branch, not from your `HEAD`** (docs, 2026-12-06), for `claude -w`,

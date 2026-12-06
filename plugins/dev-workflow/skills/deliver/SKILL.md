@@ -13,6 +13,7 @@ Commands and states: [references/sessions.md](references/sessions.md).
 ## 1. Preconditions
 
 - Run from the repository root. `gh repo view` must work: slices come from GitHub issues.
+- `.claude/worktrees/` must be in `.gitignore`. If it is not, offer to add it.
 - The folder must be trusted. If starting a session fails with "Workspace not trusted", tell the author to run
   `claude` in this folder once, accept the prompt, and exit. Then stop.
 
@@ -33,10 +34,11 @@ Show a table: issue, title, verdict, the session name `slice-<n>`. More than thr
 three first. Then, for each issue to start, one command per call:
 
 ```
-claude --bg --name slice-<n> "/dev-workflow:slice <n>"
+claude --bg -w slice-<n> --name slice-<n> "/dev-workflow:slice <n>"
 ```
 
-Each session runs in its own worktree and stops for the author twice: to approve the tests, and before any push.
+`-w` is required: without it, a background session works in the main checkout until its first file edit, so
+`/slice`'s `git switch` would move the author's checkout. Each session runs in its own worktree and stops for the author twice: to approve the tests, and before any push.
 Never pass a permission mode or `--dangerously-skip-permissions`. Report each printed session id and end with:
 "Approve each slice's tests with `claude attach slice-<n>`. Check progress with `/dev-workflow:deliver status`."
 
@@ -49,4 +51,5 @@ Never pass a permission mode or `--dangerously-skip-permissions`. Report each pr
 3. Show one line per issue: session state, what it waits for, branch, PR and its state.
 4. When a PR merged and another slice's PR is still open, say which ones need `main` merged in. Offer the command
    that asks a session to do it (in [references/sessions.md](references/sessions.md)); never send it unasked.
-5. When every PR is merged or closed, offer the cleanup commands. Removing worktrees is the author's call.
+5. When every PR is merged or closed, offer the cleanup commands: `claude rm` removes a session's worktree but
+   keeps its branches. Removing worktrees and branches is the author's call.

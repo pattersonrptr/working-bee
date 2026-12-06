@@ -100,7 +100,7 @@ Several independent slices at the same time, each in its own background session 
 
 1. **Checks independence.** An issue that depends on another open issue waits. Two issues that touch the same files
    both start, with a warning that the second PR will need `main` merged in.
-2. **Starts one background session per issue** (`claude --bg --name slice-<n>`), each running `/dev-workflow:slice`
+2. **Starts one background session per issue** (`claude --bg -w slice-<n> --name slice-<n>`), each running `/dev-workflow:slice`
    in its own worktree under `.claude/worktrees/`. At most three without asking.
 3. **You approve each slice's tests in its session:** `claude agents` shows which ones are waiting, and
    `claude attach slice-<n>` opens one. Each session also asks before pushing.
