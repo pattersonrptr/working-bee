@@ -13,7 +13,7 @@ subagents and parallel orchestration. Configure once, reuse in every repository.
 
 | Plugin | What it gives you | Status |
 |---|---|---|
-| [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings`; `/core:help` says what every plugin does | ✅ 0.2.0 |
+| [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings`; `/core:help` says what every plugin does | ✅ 0.2.1 |
 | [`memory`](plugins/memory/) | `/memory:learn` (a mistake becomes a one-line rule), `/memory:gotcha`, `/memory:agents-md init\|audit\|update` | ✅ 0.1.0 |
 | [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: a new repository configured in minutes | ✅ 0.1.1 |
 | [`dev-workflow`](plugins/dev-workflow/) | planner, implementer, QA and reviewer subagents; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` runs slices in parallel background sessions | ✅ 0.2.1 |

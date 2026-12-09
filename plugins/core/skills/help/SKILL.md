@@ -2,7 +2,7 @@
 name: help
 description: Says what the working-bee plugins do, by task, which of them are on in this project, and what their hooks do on their own. With a plugin or skill name it explains that one in depth; with a question it answers from the catalog. Use when the user asks what working-bee or a plugin does, which command fits a task, why a hook blocked or asked, what is enabled here, or runs /core:help.
 argument-hint: "[plugin | skill | question, or empty for the overview]"
-allowed-tools: Read, Glob, Grep
+allowed-tools: Read, Glob, Grep, Bash(printenv CLAUDE_CONFIG_DIR)
 ---
 
 # working-bee help
@@ -14,8 +14,9 @@ plugins themselves. Answer only from it and from the files below; if something i
 
 ## What is on here
 
-Read `enabledPlugins` in `.claude/settings.local.json`, `.claude/settings.json` and `~/.claude/settings.json` (the
-first that names a plugin wins). A plugin is on when its `<name>@working-bee` key is `true`. If none names
+Read `enabledPlugins` in `.claude/settings.local.json`, `.claude/settings.json` and the user settings (the first
+that names a plugin wins). The user settings are `$CLAUDE_CONFIG_DIR/settings.json` when that variable is set
+(check with `printenv CLAUDE_CONFIG_DIR`), else `~/.claude/settings.json`. A plugin is on when its `<name>@working-bee` key is `true`. If none names
 working-bee, say the plugins may still be on through another settings file, and show the install command:
 `/plugin install <name>@working-bee`.
 
