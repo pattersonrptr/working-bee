@@ -1,0 +1,85 @@
+# Manual checks
+
+Components that do not get an eval ([ADR 0008](decisions/0008-what-gets-an-eval.md)) are checked by hand: run
+the component in a real session, answer each question yes or no, and add a line to its log with the date, the
+plugin version and where it ran. A "no" is a bug: open an issue or fix it before the next release.
+
+Run the checks of a plugin before tagging a release that changes it. Hooks are not here: their proof is the
+subprocess tests in `tests/`.
+
+## bootstrap: `/bootstrap`
+
+1. Does it detect the stack and ask which hats to switch on before writing anything?
+2. Does `.claude/settings.json` end up with the marketplace, the chosen plugins and safe permissions, merged with
+   what was there?
+3. Are the rules of an existing `CLAUDE.md` kept, moved into `AGENTS.md`, with `CLAUDE.md` importing it?
+4. Run twice: is the second run a no-op (nothing duplicated)?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-11-24 | 0.1.0 | an empty repository; a repository with `CLAUDE.md` and no `AGENTS.md` | yes to 1–3 (rules migrated, none lost); 4 not recorded |
+
+## memory: `/memory:agents-md`
+
+1. Does `init` read the project (commands, folders, conventions) instead of writing a generic template?
+2. Does `audit` name stale, contradictory or overlong rules with the line, and change nothing without asking?
+3. Does `update` change only what the recent work made stale?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-11-24 | 0.1.0 | a private project | `init`: yes to 1; `audit` and `update` not recorded |
+
+## dev-workflow: `/plan`, `/slice`, `/deliver`
+
+1. `/plan`: do the analysts change the plan in a way the author accepts, and do the slices become issues with
+   tests-first acceptance criteria and branch names?
+2. `/slice`: does it stop for test approval, capture the red run, keep the approved tests byte for byte, and ask
+   before pushing?
+3. `/slice`: does the PR carry red and green as evidence, with QA and `/review` done?
+4. `/deliver`: does it refuse or warn about dependent issues, show the commands before starting, and run each slice
+   in its own worktree without touching the main checkout?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-11-24 | 0.1.0 | Garimpei, a real bug | yes to 1–3 (3 issues; the analysts changed the approach; PR merged) |
+| 2026-12-06 | 0.2.0 | Garimpei issues #312 and #313 | yes to 4 after fixes the same day (see roadmap, phase 5 findings) |
+
+## dev-workflow: `/quiz`
+
+1. Does it ask one question at a time and wait for the answer?
+2. Does each grade cite `file:line` evidence from the change?
+3. Does it find at least one question the author cannot answer without looking?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| — | — | — | pending: tested headless only |
+
+## dev-workflow: `/dependabot-triage`
+
+1. Does it list each open Dependabot PR with mergeability, CI state and the failing log lines?
+2. Does it merge only what is green and allowed, and ask about majors and anything risky?
+3. Does a small breakage get fixed on the PR branch, not on `main`?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| — | — | — | pending: tested headless only |
+
+## python-backend: `/python-backend:test`
+
+1. Does it pick the project's own runner (uv, poetry, a `.venv`, plain python)?
+2. Does it run the narrowest relevant tests first, then the whole suite?
+3. Does it report a failure in a line or two, with its cause?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| — | — | — | pending: no recorded run |
+
+## privacy: `/privacy:terms`
+
+1. Does adding a term never print the list, before or after?
+2. Does "suggest" propose names from the work without writing them until the author agrees?
+3. After adding a term, does the hook ask when that term goes into a file or a commit?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| — | — | — | pending: no recorded run |
