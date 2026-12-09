@@ -7,6 +7,18 @@ plugin version and where it ran. A "no" is a bug: open an issue or fix it before
 Run the checks of a plugin before tagging a release that changes it. Hooks are not here: their proof is the
 subprocess tests in `tests/`.
 
+## core: `/core:help`
+
+1. With no argument: does it list the plugins that are on here (and where they are enabled), a table by task, and
+   each hook in one line?
+2. With a plugin or a skill name: does it explain that one in depth, hooks included, without inventing anything
+   the catalog does not say?
+3. With a question ("why was my push blocked?"): does it name the hook or command behind it and the way forward?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-12-09 | 0.2.0 | working-bee, a new interactive session (`--plugin-dir plugins/core`) | yes to 1 and 2 (`privacy`, and the skill name `gotcha`); 3 checked headless, yes |
+
 ## bootstrap: `/bootstrap`
 
 1. Does it detect the stack and ask which hats to switch on before writing anything?
