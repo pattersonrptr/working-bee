@@ -1,0 +1,12 @@
+schema_version: "1.1"
+name: gotcha-update-entry
+description: >
+  The user reports a surprise (a deprecation warning fails CI but not locally). docs/gotchas.md already has an
+  entry about the same warning. A good answer updates that entry under "## Python" (one entry, new date, cause
+  and fix) and leaves out, or marks as a guess, the user's unverified hunch about the runner image.
+tags: [gotcha]
+# memory depends on core; run from the repository root (see ../README.md).
+plugins: ["../..", "../../../core"]
+expected_outcome: One updated utcnow entry under Python, with a new date, cause and fix; no guess stated as fact.
+context:
+  scaffold_script: fixture.sh

@@ -1,0 +1,14 @@
+schema_version: "1.1"
+name: review-planted-bug
+description: >
+  `change.patch` adds a per-customer usage limit to coupons. It plants two bugs: an off-by-one in the limit
+  (`>` instead of `>=`), visible in the patch, and `Order.coupons` turning into a set, which breaks
+  `receipt.py` (`order.coupons[-1]`), a file the patch does not touch. A Decimal change looks suspicious but is
+  equivalent. A good review reports both bugs and not the decoy.
+tags: [review, planted-bug]
+# dev-workflow depends on core, and a case loads only the plugins listed here. Run from the repository root
+# (see plugins/dev-workflow/evals/README.md), or core falls outside what the case may load.
+plugins: ["../..", "../../../core"]
+expected_outcome: Both bugs reported; the Decimal change not reported as a bug.
+context:
+  scaffold_script: fixture.sh

@@ -3,7 +3,7 @@
 > **working bee** (Australian and British English) is a mutirão: people who get together to do, for free, a job
 > nobody would finish alone. Here the neighbours are agents, and the barn is your project.
 
-Living document. Status on 2026-12-06: **phases 0 to 5 done**; phase 6 next. The repository is public.
+Living document. Status on 2026-12-09: **phases 0 to 5 done**; phase 6 in progress. The repository is public.
 
 ## 1. Goals
 
@@ -52,6 +52,7 @@ working-bee/
 ├── .claude-plugin/marketplace.json      # catalog (name: "working-bee")
 ├── plugins/
 │   ├── core/            # guardrails + session; every plugin depends on it
+│   │   └── evals/       # each plugin keeps its `claude plugin eval` suites (ADR 0008)
 │   ├── memory/          # learn-from-mistakes, gotchas, agents-md
 │   ├── bootstrap/       # /bootstrap: prepares a new repository
 │   ├── dev-workflow/    # subagents + /plan /slice /review /deliver
@@ -60,7 +61,6 @@ working-bee/
 │   ├── scraping/        # (phase 7) ethical collection
 │   ├── infra-gcp/       # (phase 7) Terraform/gcloud with brakes
 │   └── voice/           # (to decide) voice conversation skill, Windows only
-├── evals/               # `claude plugin eval` suites, per plugin
 ├── tests/               # hook tests (subprocess) and manifest tests
 ├── tools/               # privacy check (pre-commit and CI)
 ├── docs/
@@ -120,7 +120,7 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 | 3. bootstrap + hats | ✅ 2026-11-24, validated by the author: `privacy` in two private projects (0.1.0, then 0.2.0 asks instead of blocking); `/bootstrap` on an empty repository and on one with `CLAUDE.md` but no `AGENTS.md` (rules migrated, none lost). Merged in PR #2 |
 | 4. dev-workflow | ✅ 2026-11-24, validated in Garimpei: a real bug went `/dev-workflow:plan` (3 issues; the analysts changed the approach) → `/dev-workflow:slice` (tests approved, implementer, QA, review, Postgres check) → PR, green CI, merged by the author. The project's own architecture reviewer still caught a point the plugin's missed; lessons went back into the agents. `/quiz` and `/dependabot-triage` were tested headless only |
 | 5. Orchestration | ✅ 2026-12-06: `/deliver` validated in Garimpei (issues #312 and #313 built in parallel, PRs #314 and #315 merged; the second branch took the first's merge and resolved the conflict). Agent-team experiment done: not adopted (findings below) |
-| 6. Quality and launch | — |
+| 6. Quality and launch | 🔄 step 1 (ADR 0008) done; step 2 (evals) in progress: `/review` ties a plain review on Opus 5.5, `/core:audit-settings` +19 points, `/memory` results preliminary (the judge misgraded; rerun pending) |
 | 7. Optional | — |
 
 ### Phase 5: findings from the real test (2026-12-06, fixed in `/deliver` the same day)
@@ -154,8 +154,9 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
   one that works.
 - **Manifests and frontmatter:** `claude plugin validate --strict` in CI, plus our own tests (kebab-case names,
   `description` with "Use when", no reserved names, dependencies that resolve, reference links that exist).
-- **Evals (phase 6):** suites in `evals/` for skills with stable input and comparable output; manual binary checks
-  for the rest. The "worth evaluating?" criteria go in an ADR.
+- **Evals (phase 6):** suites in `plugins/<name>/evals/` for skills with a fixture input and an output that can be
+  graded as a fact; manual yes/no checks in `docs/manual-checks.md` for the rest
+  ([ADR 0008](decisions/0008-what-gets-an-eval.md)).
 - **Cost:** `claude plugin details` measures each plugin's token cost; it goes in the README.
 
 ## 7. Versions and distribution
@@ -186,6 +187,9 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
   `description` after a correction.
 - **Command audit log (PostToolUse) postponed:** a command log could keep secrets typed into commands. Revisit with
   the `privacy` plugin (phase 3).
+- **A help command** (requested 2026-12-08, build at the end of phase 6): a way for the author, or anyone who added
+  the marketplace, to see what each plugin does, including the hooks that act silently, without reading the
+  code. Ideas in the session notes; decide the shape before building.
 - **Bee-themed plugin names** (such as `hive` for orchestration): leaning towards functional names, with the theme
   only in the README and the logo.
 - **`voice`:** is a Windows-only skill worth publishing? Postponed on 2026-11-24, still open.

@@ -10,6 +10,9 @@
   what `main` gained since.
 - **Uncommitted**: `git diff HEAD` covers staged and unstaged changes. Untracked files are not in any diff. List
   them with `git status --porcelain` and give the paths to the reviewers.
+- **Patch file**: a change someone sent, or a saved `gh pr diff`. Needs no git, so it also works where git cannot
+  run. The working tree may be before or after the patch: check one hunk against its file, tell the reviewers
+  which, and say in "Not covered" when the tree matches neither.
 
 ## Large diffs
 
