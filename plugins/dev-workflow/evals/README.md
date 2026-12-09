@@ -25,6 +25,13 @@ claude plugin eval . --eval-dir plugins/dev-workflow/evals --scaffold --trust-pl
 |---|---|---|---|---|---|
 | 2026-12-08 | Opus 5.5 (CLI 2.1.340) | `review-planted-bug` | 3/3 | 3/3 | $0.22 / $0.11 |
 | 2026-12-08 | Opus 5.5 (CLI 2.1.340) | `review-false-alarms` | 3/3 | 3/3 | $0.33 / $0.11 |
+| 2026-12-09 | Sonnet 5.5 (CLI 2.1.340) | `review-planted-bug` | 3/3, skill fired 0/3 | 3/3 | $0.06 / $0.05 |
+| 2026-12-09 | Sonnet 5.5 (CLI 2.1.340) | `review-false-alarms` | 2/3, skill fired 0/3 | 3/3 | $0.08 / $0.05 |
 
 On small, self-contained changes a plain Opus review already finds the planted bugs and raises no false alarm,
 so `/review` ties it at two to three times the cost. Neither case has shown where the team pays off yet.
+
+Sonnet never started `/review` on its own for "review this patch before I apply it": it saw the skill and reviewed
+alone, so its "with" arm measured plain Sonnet (the one false alarm came from that solo review). Kept as is on
+purpose: a broader `description` would start four subagents on every casual "take a look", at two to three times
+the cost, for a gain these cases did not show. To get the team, type `/dev-workflow:review`.

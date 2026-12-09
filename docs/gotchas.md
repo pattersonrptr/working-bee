@@ -72,6 +72,9 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   "/usr/bin/git: Permission denied" (exit 126) even when granted with `--allow-tools`; `python3` runs. Not in the
   docs. Fix: the scaffold script (which runs outside the sandbox) can use git, then leave plain files, such as a
   patch file for `/review`.
+- **Whether a skill fires depends on the session model** (2026-12-09). The same prompt started `/review` 6 of 6
+  times on Opus 5.5 and 0 of 6 on Sonnet 5.5. A `tool_used: Skill` grader catches it; without one, a "with" arm
+  can quietly measure the bare model.
 - **`--keep-temp` is the only way to see a run's transcript** (2026-12-08): `<kept dir>/out/trace.jsonl`. Its
   first `system/init` line lists the loaded plugins, skills and `plugin_errors`.
 
