@@ -18,6 +18,7 @@ subprocess tests in `tests/`.
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-12-09 | 0.2.0 | working-bee, a new interactive session (`--plugin-dir plugins/core`) | yes to 1 and 2 (`privacy`, and the skill name `gotcha`); 3 checked headless, yes |
+| 2026-12-09 | 0.2.0 | a stranger's install: clean `CLAUDE_CONFIG_DIR`, `/plugin marketplace add pattersonrptr/working-bee`, `/plugin install core@working-bee` | yes to 1, but by luck: the skill read `~/.claude/settings.json`, not the config dir in use; fixed in 0.2.1 and checked headless |
 
 ## bootstrap: `/bootstrap`
 
