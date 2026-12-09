@@ -3,7 +3,7 @@
 > **working bee** (Australian and British English) is a mutirão: people who get together to do, for free, a job
 > nobody would finish alone. Here the neighbours are agents, and the barn is your project.
 
-Living document. Status on 2026-12-06: **phases 0 to 5 done**; phase 6 next. The repository is public.
+Living document. Status on 2026-12-09: **phases 0 to 5 done**; phase 6 in progress. The repository is public.
 
 ## 1. Goals
 
@@ -120,7 +120,7 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 | 3. bootstrap + hats | ✅ 2026-11-24, validated by the author: `privacy` in two private projects (0.1.0, then 0.2.0 asks instead of blocking); `/bootstrap` on an empty repository and on one with `CLAUDE.md` but no `AGENTS.md` (rules migrated, none lost). Merged in PR #2 |
 | 4. dev-workflow | ✅ 2026-11-24, validated in Garimpei: a real bug went `/dev-workflow:plan` (3 issues; the analysts changed the approach) → `/dev-workflow:slice` (tests approved, implementer, QA, review, Postgres check) → PR, green CI, merged by the author. The project's own architecture reviewer still caught a point the plugin's missed; lessons went back into the agents. `/quiz` and `/dependabot-triage` were tested headless only |
 | 5. Orchestration | ✅ 2026-12-06: `/deliver` validated in Garimpei (issues #312 and #313 built in parallel, PRs #314 and #315 merged; the second branch took the first's merge and resolved the conflict). Agent-team experiment done: not adopted (findings below) |
-| 6. Quality and launch | — |
+| 6. Quality and launch | 🔄 step 1 (ADR 0008) done; step 2 (evals) in progress: `/review` ties a plain review on Opus 5.5, `/core:audit-settings` +19 points, `/memory` results preliminary (the judge misgraded; rerun pending) |
 | 7. Optional | — |
 
 ### Phase 5: findings from the real test (2026-12-06, fixed in `/deliver` the same day)

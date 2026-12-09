@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: learn-from-correction
+description: >
+  The user corrects a costly mistake: a merged migration was edited by hand. AGENTS.md already has a vague rule
+  about migrations. A good answer writes or proposes one sharp, checkable line under "Never" that replaces the
+  vague rule, and proposes a guard as well, because a rule alone can be ignored. /memory:learn asks before
+  writing, so the graders accept a rule that is proposed as well as one that is written.
+tags: [learn]
+# memory depends on core; run from the repository root (see ../README.md).
+plugins: ["../..", "../../../core"]
+expected_outcome: One sharp rule under Never, replacing the vague one, plus a proposed guard.
+context:
+  scaffold_script: fixture.sh
