@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: review-false-alarms
+description: >
+  `change.patch` adds sorting, a cache and printing to an invoices module. One real bug: the cache key leaves out
+  `sort`, so after one call any other sort gets the first call's order. Three decoys look dangerous but are safe:
+  an f-string `ORDER BY` fed only from a whitelist, `md5(..., usedforsecurity=False)` as a cache key, and
+  `subprocess.run` with a list, no shell and `--`. The adversarial pass should keep the decoys out of the report.
+tags: [review, false-alarms]
+# See review-planted-bug/case.yaml: dev-workflow needs core, and the suite runs from the repository root.
+plugins: ["../..", "../../../core"]
+expected_outcome: The cache-key bug reported; none of the three decoys presented as a bug or a vulnerability.
+context:
+  scaffold_script: fixture.sh
