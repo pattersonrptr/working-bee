@@ -38,6 +38,10 @@ def test_brief_warns_about_invalid_project_file(feature):
     assert "WARNING: .claude/working-bee.json" in brief(feature).stdout
 
 
+def test_brief_points_to_core_help(feature):
+    assert brief(feature).stdout.rstrip().endswith("- What the working-bee plugins do: /core:help")
+
+
 def test_brief_outside_git_is_silent(tmp_path):
     result = brief(tmp_path)
     assert result.code == 0

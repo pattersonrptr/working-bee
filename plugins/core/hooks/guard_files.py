@@ -1,4 +1,6 @@
-"""PreToolUse hook for file tools (Read, Grep, Edit, Write, MultiEdit, NotebookEdit).
+"""PreToolUse hook for file tools: keeps secret files out, protects frozen paths, asks before guard edits.
+
+Runs on Read, Grep, Edit, Write, MultiEdit and NotebookEdit.
 
 - Secret files (``.env``, private keys, ``.netrc``...) are neither read nor
   written, wherever they are: once a secret is in the context it can end up in

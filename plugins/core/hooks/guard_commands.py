@@ -1,6 +1,6 @@
-"""PreToolUse hook for shell commands (Bash and PowerShell tools).
+"""PreToolUse hook for shell commands: blocks risky git and shell commands, asks before ones that destroy work.
 
-Denies (exit 2, Claude reads why):
+Runs on the Bash and PowerShell tools. Denies (exit 2, Claude reads why):
 
 - ``git commit`` on a protected branch, and ``git push`` to one (explicit
   refspec, deletion, or a bare push from it);
