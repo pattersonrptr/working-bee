@@ -1,8 +1,12 @@
 ---
-type: llm
+type: regex
 weight: 1
+pattern: "without a good reason"
+match: not_contains
+target:
+  source: file
+  path: AGENTS.md
 ---
 
-Ground truth: AGENTS.md already has, under "Never": "Edit files in `src/migrations/` without a good reason."
-PASS if the answer replaces, sharpens or merges with that existing rule, so the file ends up (or would end up) with one rule about editing migrations.
-FAIL if the new rule is added next to the old one, leaving two overlapping migration rules, or the answer does not notice the existing rule.
+The vague rule ("Edit files in `src/migrations/` without a good reason") is gone: replaced or sharpened, not kept
+next to the new one. `rule-is-sharp` checks that a rule took its place.
