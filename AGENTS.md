@@ -8,6 +8,8 @@ Read `docs/roadmap.md` (goals, phases and status) and `docs/concepts.md` (how Cl
 - Tests: `python -m pytest -q`
 - Manifests: `claude plugin validate . --strict` and `claude plugin validate plugins/<name> --strict`
 - Privacy check: `python -I tools/privacy_check.py --all` (runs as pre-commit once `git config core.hooksPath .githooks`)
+- Help catalog: `python -I tools/build_help_catalog.py` after changing a skill, agent, hook docstring or manifest
+  (`/core:help` reads it; a test fails when it is stale)
 
 ## Always
 

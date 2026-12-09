@@ -2,7 +2,8 @@
 
 Prints, as context for Claude: the current branch and how many tracked files
 changed, the open pull requests (optional, needs ``gh``), the files the project
-asks to read first, and a warning when ``.claude/working-bee.json`` is invalid.
+asks to read first, a warning when ``.claude/working-bee.json`` is invalid, and
+where to ask what the plugins do (``/core:help``).
 Each line is optional: a missing tool just leaves its line out.
 
 Always exits 0: a brief must never stop a session from starting.
@@ -17,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _common as c  # noqa: E402
 
+HELP_LINE = "- What the working-bee plugins do: /core:help"
 PR_TEMPLATE = '{{range .}}#{{.number}} {{.title}} ({{.headRefName}}){{"\\n"}}{{end}}'
 
 
@@ -56,6 +58,8 @@ def brief(root: Path) -> list[str]:
     read_first = [p for p in conf["brief"].get("read_first", []) if (root / p).exists()]
     if read_first:
         lines.append("- Read before planning: " + ", ".join(read_first))
+    if len(lines) > 1:
+        lines.append(HELP_LINE)
     return lines
 
 

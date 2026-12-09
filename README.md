@@ -13,7 +13,7 @@ subagents and parallel orchestration. Configure once, reuse in every repository.
 
 | Plugin | What it gives you | Status |
 |---|---|---|
-| [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings` | ✅ 0.1.2 |
+| [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings`; `/core:help` says what every plugin does | ✅ 0.2.0 |
 | [`memory`](plugins/memory/) | `/memory:learn` (a mistake becomes a one-line rule), `/memory:gotcha`, `/memory:agents-md init\|audit\|update` | ✅ 0.1.0 |
 | [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: a new repository configured in minutes | ✅ 0.1.1 |
 | [`dev-workflow`](plugins/dev-workflow/) | planner, implementer, QA and reviewer subagents; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` runs slices in parallel background sessions | ✅ 0.2.1 |
@@ -24,18 +24,18 @@ subagents and parallel orchestration. Configure once, reuse in every repository.
 
 Every enabled plugin puts its skill and agent descriptions in every session; the full text loads only when a skill
 or agent runs. Measured with `claude plugin details <name>@working-bee` (CLI 2.1.341, 2026-12-09); hook output
-measured by running the hooks.
+measured by running the hooks; `/core:help` (core 0.2.0) estimated from its size at the same rate.
 
 | Plugin (tokens) | Every session | Each time it runs | Hook text |
 |---|---|---|---|
-| `core` | ~140 | `/core:audit-settings` ~540 | session brief ~50 per session; git facts ~160 per compaction; a guard adds a line only when it blocks or asks |
+| `core` | ~270 | `/core:audit-settings` ~540; `/core:help` ~3k (it reads the catalog), ~4.5k for a plugin in depth | session brief ~60 per session; git facts ~160 per compaction; a guard adds a line only when it blocks or asks |
 | `memory` | ~380 | ~620 to ~930 per skill | none |
 | `python-backend` | ~120 | `/python-backend:test` ~520 | a few lines only when ruff leaves problems it cannot fix, fails, or is missing |
 | `privacy` | ~170 | `/privacy:terms` ~800 | ~40 per session; a line only when it asks |
 | `bootstrap` | ~240 | `/bootstrap` ~1.7k | none |
 | `dev-workflow` | ~1.8k | ~640 to ~1.1k per skill, ~490 to ~700 per subagent | none |
 
-All six together: about 2.9k tokens in every session, plus ~90 of hook text. `dev-workflow` is most of it (6
+All six together: about 3k tokens in every session, plus ~100 of hook text. `dev-workflow` is most of it (6
 skills and 8 agents); enable it only where you plan and review. A `/review` also starts four subagents, each with
 its own context, so it costs more than its line suggests (2 to 3 times a plain review, see its
 [evals](plugins/dev-workflow/evals/README.md)).

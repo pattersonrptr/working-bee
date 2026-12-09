@@ -1,4 +1,4 @@
-"""Keep sensitive terms and personal data out of files, commits, pushes and published text.
+"""Asks before sensitive terms or personal data leave through files, commits, pushes or published text.
 
 What counts as sensitive: the term lists and the detectors in ``_privacy.py``
 (names the user listed; e-mails, phones, CPF, CNPJ, CEP, addresses, internal
