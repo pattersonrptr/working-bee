@@ -55,6 +55,26 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **A local-path marketplace ignores the version pin** (docs, 2026-11-24): edits apply on the next session or
   `/reload-plugins`, which is what you want while developing.
 
+- **Adding the marketplace from GitHub fails when user settings already list it from a folder** (2026-12-08):
+  "Cannot add marketplace "working-bee": its source doesn't match its extraKnownMarketplaces entry". The author's
+  own machine registers `working-bee` as a `directory` source for development. To try the install as a stranger,
+  start a clean configuration: `CLAUDE_CONFIG_DIR=/tmp/wb-stranger claude`.
+
+## Evals
+
+- **A plugin with a dependency silently drops out of its own eval** (CLI 2.1.340, 2026-12-08). A case loads only
+  the plugin under test; `dev-workflow` needs `core`, so the run's init says `dependency-unsatisfied` and the
+  "with" arm runs **without** the plugin, scoring like the baseline. The report does not warn. Fix: list both in
+  the case (`plugins: ["../..", "../../../core"]`) and run from the repository root with `--eval-dir
+  plugins/<name>/evals`; from inside the plugin, `../../../core` is outside what a case may load. A `tool_used`
+  grader on the skill shows whether the plugin really ran.
+- **git cannot run inside an eval** (Linux, CLI 2.1.340, 2026-12-08). Any Bash call to `git` fails with
+  "/usr/bin/git: Permission denied" (exit 126) even when granted with `--allow-tools`; `python3` runs. Not in the
+  docs. Fix: the scaffold script (which runs outside the sandbox) can use git, then leave plain files, such as a
+  patch file for `/review`.
+- **`--keep-temp` is the only way to see a run's transcript** (2026-12-08): `<kept dir>/out/trace.jsonl`. Its
+  first `system/init` line lists the loaded plugins, skills and `plugin_errors`.
+
 ## Permissions
 
 - **`Write(path)` deny rules are ignored** (Claude Code warning, 2026-11-24): file permission checks only match

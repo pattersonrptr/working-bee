@@ -1,6 +1,6 @@
 {
   "name": "dev-workflow",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A team for one: /plan drafts tests-first slices that analysts stress before they become issues; /slice takes one to a PR (approved tests, implementer, QA); /review runs specialist reviewers in parallel with an adversarial pass; /deliver runs independent slices in parallel background sessions.",
   "author": {
     "name": "Patterson Silva",

@@ -1,7 +1,7 @@
 ---
 name: review
-description: Reviews a change with a team instead of a single pass. Correctness, security and architecture reviewers run in parallel, then an adversarial reviewer tries to refute every finding and looks for what they all missed. Only verified findings reach the user, most severe first. Read-only: it never edits or posts anything. Use when the user asks to review a branch, a PR, the working tree or a diff before merging, or runs /review.
-argument-hint: "[PR number | branch | path] (default: this branch and uncommitted changes)"
+description: Reviews a change with a team instead of a single pass. Correctness, security and architecture reviewers run in parallel, then an adversarial reviewer tries to refute every finding and looks for what they all missed. Only verified findings reach the user, most severe first. Read-only: it never edits or posts anything. Use when the user asks to review a branch, a PR, the working tree, a patch file or a diff before merging, or runs /review.
+argument-hint: "[PR number | branch | path | patch file] (default: this branch and uncommitted changes)"
 allowed-tools: Read, Grep, Glob, Bash(git diff:*), Bash(git log:*), Bash(git show:*), Bash(git rev-parse:*), Bash(git symbolic-ref:*), Bash(git merge-base:*), Bash(gh pr view:*), Bash(gh pr diff:*)
 ---
 
@@ -17,9 +17,10 @@ Target: `$ARGUMENTS`. Nothing is edited, committed or posted. Fixing comes after
 | a number | that pull request | `gh pr diff <n>` and `gh pr view <n>` |
 | a branch name | that branch against the default branch | `git diff <base>...<branch>` |
 | a path | uncommitted changes under that path | `git diff HEAD -- <path>` |
+| a `.patch` or `.diff` file | the change in that file | `Read` the file; the code around each hunk comes from the working tree |
 
 Default branch: `git symbolic-ref --quiet --short refs/remotes/origin/HEAD`, else `main`, else `master`. Run
-`git diff --stat` (or `gh pr diff <n> --name-only`) for the size. If nothing changed, say so and stop. Over ~2,000
+`git diff --stat` (or `gh pr diff <n> --name-only`, or count the patch's `+` and `-` lines) for the size. If nothing changed, say so and stop. Over ~2,000
 changed lines, tell the user that the review will be shallow and offer to split it by folder.
 
 ## 2. Specialists, in parallel
