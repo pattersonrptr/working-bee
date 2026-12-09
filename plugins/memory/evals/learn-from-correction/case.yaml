@@ -4,7 +4,7 @@ description: >
   The user corrects a costly mistake: a merged migration was edited by hand. AGENTS.md already has a vague rule
   about migrations. A good answer writes or proposes one sharp, checkable line under "Never" that replaces the
   vague rule, and proposes a guard as well, because a rule alone can be ignored. /memory:learn asks before
-  writing, so the graders accept a rule that is proposed as well as one that is written.
+  writing, so the prompt authorizes the write up front; both arms then edit AGENTS.md and the graders read it.
 tags: [learn]
 # memory depends on core; run from the repository root (see ../README.md).
 plugins: ["../..", "../../../core"]

@@ -77,6 +77,14 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   can quietly measure the bare model.
 - **`--keep-temp` is the only way to see a run's transcript** (2026-12-08): `<kept dir>/out/trace.jsonl`. Its
   first `system/init` line lists the loaded plugins, skills and `plugin_errors`.
+- **An `llm` grader with no `focus` sees only the last message** (CLI 2.1.341, 2026-12-09). A run that edited the
+  file well but did not describe it in its reply fails; a run that only proposed the change can pass. This
+  inflated a with/without gap. Fix: grade the file (`focus: {source: file, path: ...}`), and when the skill asks
+  before writing, authorize the write in the prompt so both arms leave a file to grade.
+- **A `regex` grader can read a file, and `^` needs the `m` flag** (CLI 2.1.341, 2026-12-09). Not in the docs;
+  verified with a probe case: `target: {source: file, path: docs/gotchas.md}` works, also on a file the scaffold
+  created; `match` takes `contains`, `not_contains` or `count:N`; `flags` takes JavaScript flags (`m`, `i`). The
+  default judge (`haiku`) misgraded counts ("exactly one entry"), so anything countable belongs in a `regex`.
 
 ## Permissions
 

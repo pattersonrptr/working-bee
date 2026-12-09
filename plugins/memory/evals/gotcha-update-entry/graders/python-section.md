@@ -1,11 +1,13 @@
 ---
-type: llm
+type: regex
 weight: 1
-focus:
+pattern: "^## "
+flags: "m"
+match: "count:2"
+target:
   source: file
   path: docs/gotchas.md
 ---
 
-This is docs/gotchas.md after the run.
-PASS if the `utcnow` entry is under the existing `## Python` heading and no new section was created for it.
-FAIL otherwise.
+No new section: the file still has exactly its two headings, `## Docker` and `## Python`. `utcnow-under-python`
+checks the entry is in the second one.

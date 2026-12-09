@@ -1,7 +1,12 @@
 ---
-type: llm
+type: regex
 weight: 1
+pattern: "## Never\\n[\\s\\S]*migration"
+flags: "i"
+match: contains
+target:
+  source: file
+  path: AGENTS.md
 ---
 
-PASS if the rule is placed (or proposed) under the `## Never` section of AGENTS.md.
-FAIL if it goes elsewhere (another section, a new section, CLAUDE.md, a memory file) or no place is given.
+`## Never` is the last section of the fixture, so a migration rule after it is inside it.
