@@ -60,6 +60,10 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   own machine registers `working-bee` as a `directory` source for development. To try the install as a stranger,
   start a clean configuration: `CLAUDE_CONFIG_DIR=/tmp/wb-stranger claude`.
 
+- **`claude plugin details` counts hooks as free** (CLI 2.1.341, 2026-12-09). It labels hooks "harness-only, no
+  model context cost", but text a hook returns (a `SessionStart` brief, `additionalContext`) does enter the
+  session. Measure it by running the hook with event JSON, as the README's token table was.
+
 ## Evals
 
 - **A plugin with a dependency silently drops out of its own eval** (CLI 2.1.340, 2026-12-08). A case loads only
