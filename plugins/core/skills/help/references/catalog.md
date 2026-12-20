@@ -95,10 +95,10 @@ Agents (skills start them):
 
 ## fluency 0.1.0
 
-Practice working with AI: /retro reviews how you collaborated with Claude in a session through the 4Ds of AI Fluency, with quotes as evidence and one thing to change next time.
+Practice working with AI: /session-coach reviews how you collaborated with Claude in a session through the 4Ds of AI Fluency, with quotes as evidence and one thing to change next time.
 
 Needs: core.
 
 Skills (you start them):
 
-- `/fluency:retro [path to a session exported with /export]`: Reviews how the user collaborated with the AI in a work session, through the 4Ds of AI Fluency (Delegation, Description, Discernment, Diligence). Each observation quotes the session as evidence, a D with no evidence is said to have none, and the review ends with one thing to do differently next session. Read-only.
+- `/fluency:session-coach [path to a session exported with /export]`: Reviews how the user collaborated with the AI in a work session, through the 4Ds of AI Fluency (Delegation, Description, Discernment, Diligence). Each observation quotes the session as evidence, a D with no evidence is said to have none, and the review ends with one thing to do differently next session. Read-only.

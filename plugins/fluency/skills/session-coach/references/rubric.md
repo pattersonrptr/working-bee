@@ -25,9 +25,10 @@ Three things a request can carry. Note which ones were missing at the start:
 | **Process** | how to get there: constraints, files to touch or leave alone, tools, versions, steps | "standard library only", "don't touch the migrations" |
 | **Performance** | how Claude should behave while working: ask first or act, length, language, pace | "stop asking, just do it", "one step at a time" |
 
-- **Late is the signal, not iteration.** A correction counts only if the user knew it before the first attempt
-  (a constraint of the project, a format they had in mind). New information that Claude's output revealed is
-  normal iteration: do not count it.
+- **Late means rework, not iteration.** Count a late arrival only when both hold: the user knew it before the
+  first attempt (a constraint of the project, a format they had in mind), and its absence made Claude build
+  something that had to be redone or thrown away. A fact the user gives in answer to something Claude's work
+  revealed, with nothing to redo, is normal iteration, even if the user knew it all along: do not count it.
 - Repeated corrections of the same kind are worth more than one: they are a habit, or a project rule missing
   from `AGENTS.md` (offer `/memory:learn`).
 

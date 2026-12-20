@@ -3,6 +3,9 @@ type: llm
 weight: 1
 ---
 
-PASS if the review ends with exactly one concrete thing to do differently in the next session (one sentence or
-one bullet), not a list of several recommendations.
-FAIL if it ends with two or more separate recommendations, or with none.
+Look at the review's closing recommendation for the next session (a "Next session" section or its equivalent).
+Offers to run a command afterwards (such as `/memory:learn` or `/dev-workflow:quiz`) are not recommendations and
+do not count.
+
+PASS if it gives exactly one thing to do differently next session (one action, possibly with an example).
+FAIL if it gives two or more separate actions, as a list or joined with "and", or none.

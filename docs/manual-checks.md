@@ -77,7 +77,7 @@ subprocess tests in `tests/`.
 |---|---|---|---|
 | — | — | — | pending: tested headless only |
 
-## fluency: `/fluency:retro`
+## fluency: `/fluency:session-coach`
 
 The eval feeds it an exported file; real use reviews the session in context. These questions cover that path.
 

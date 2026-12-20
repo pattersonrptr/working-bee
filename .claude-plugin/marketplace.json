@@ -40,7 +40,7 @@
     {
       "name": "fluency",
       "source": "./plugins/fluency",
-      "description": "Practice working with AI: /retro reviews how you collaborated with Claude in a session through the 4Ds of AI Fluency, with quotes as evidence and one thing to change next time."
+      "description": "Practice working with AI: /session-coach reviews how you collaborated with Claude in a session through the 4Ds of AI Fluency, with quotes as evidence and one thing to change next time."
     }
   ]
 }

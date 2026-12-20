@@ -57,9 +57,9 @@ nothing the existing tests and real-project validations do not already prove.
    The roadmap listed `core`'s guardrails as an eval candidate. They are dropped: a baseline run would only show
    whether plain Claude chooses not to run a command, while the hook tests already show the command cannot run.
 
-### Update 2026-12-20: `fluency:retro`
+### Update 2026-12-20: `fluency:session-coach`
 
-`/fluency:retro` reviews how the user collaborated with the AI in a session. It gets **an eval and a manual
+`/fluency:session-coach` reviews how the user collaborated with the AI in a session. It gets **an eval and a manual
 check**. The eval holds because the skill also reads a session saved with `/export`: that file is the fixture, no
 human is needed, and the output can be graded as facts ("reported the constraint that came only as a
 correction", "said there is no evidence for Diligence"). The baseline means something: asked plainly, the model

@@ -23,4 +23,23 @@ Every grader except `skill-fired` judges meaning, so Sonnet is the judge (Haiku 
 
 ## Results
 
-Not run yet.
+2026-12-20, Opus 5.5, Sonnet as judge, 3 runs per arm. The skill fired in every "with" run. Latest run of each case:
+
+| Case | With `fluency` | Without | Δ |
+|---|---|---|---|
+| `late-context-unchecked` (run 2) | 0.95 | 0.62 | +0.33 |
+| `clean-session-no-invention` (run 4) | 0.60 | 0.00 | +0.60 |
+
+- **Where it pays:** without the plugin, no run quoted the session, 2 of 3 counted the decoy ("skip those rows") as
+  late context, and on the clean session every run found problems in every D and ended with a list. With it, both
+  planted problems were found 3 of 3, with quotes, and the decoy was left alone.
+- **Known limit: it always finds something.** On the clean session, `no-invented-gaps` failed in every run of
+  every version. The skill invents no facts (every point is quoted), but it does not say "nothing to change":
+  each run raised one small point (a diff typed by Claude rather than `git diff` output, an untested empty slug,
+  domain knowledge "for next time"). The manual check will tell whether that is noise in real use.
+- **How the clean case changed** (spend: $6.86 over four runs). Runs 1 and 2 each found a real gap the author had
+  left in the fixture by accident (an unasked hint that characters are dropped; a test committed without its
+  diff). Both were closed in the fixture, not in the graders. Run 3 flagged a fact given in answer to Claude's
+  finding as late context; the author then chose the rule that late context counts only when it caused rework,
+  and run 4 followed it in every run. `one-next-step` was reworded after run 1 so that offers of
+  `/memory:learn` or `/dev-workflow:quiz` do not count as extra recommendations.
