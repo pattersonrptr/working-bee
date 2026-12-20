@@ -90,7 +90,7 @@ The eval feeds it an exported file; real use reviews the session in context. The
 
 | Date | Version | Where | Result |
 |---|---|---|---|
-| — | — | — | pending: no recorded run |
+| 2026-12-20 | 0.1.0 | working-bee, the session that built it (no argument, no compaction) | yes to 1–4; the author found the points useful and saved the eval rule with `/memory:learn`; 5 not tested yet |
 
 ## python-backend: `/python-backend:test`
 
