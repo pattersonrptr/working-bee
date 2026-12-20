@@ -15,7 +15,7 @@
     {
       "name": "memory",
       "source": "./plugins/memory",
-      "description": "Project memory that improves with use: /learn turns a mistake into a rule, /gotcha records a surprise, /agents-md keeps AGENTS.md accurate."
+      "description": "Project memory that improves with use: /learn turns a mistake into a rule, /gotcha records a surprise, /agents-md keeps AGENTS.md accurate, /session-handoff saves where a session stopped and resumes from there."
     },
     {
       "name": "python-backend",

@@ -48,6 +48,9 @@ or irreversible (a push to `main`, a leaked `.env`), make it a hook.
   "ask", "permissionDecisionReason": "..."}}`. Decisions combine as deny > defer > ask > allow.
 - **SessionStart** stdout becomes context for the session. **PreCompact** stdout becomes instructions for the
   compaction summary.
+- **No hook can make a skill run**; it can only add context that names it ([memory](../plugins/memory/), ADR
+  0009). **SessionEnd** runs after the session is over: its output never reaches Claude, it cannot block, and
+  the event has a 1.5-second budget by default. **Stop** runs after every response, not at the end of a session.
 - **PostToolUse** ([python-backend](../plugins/python-backend/)) runs after the tool, so it cannot stop it.
   `{"decision": "block", "reason": "..."}` puts the reason next to the tool result, for Claude to act on (lint
   errors left after a formatter); `hookSpecificOutput.additionalContext` adds a note; exit 2 shows stderr.

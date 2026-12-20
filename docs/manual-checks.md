@@ -93,6 +93,23 @@ The eval feeds it an exported file; real use reviews the session in context. The
 | 2026-12-20 | 0.1.0 | working-bee, the session that built it (no argument, no compaction) | yes to 1–4; the author found the points useful and saved the eval rule with `/memory:learn`; 5 not tested yet |
 | 2026-12-20 | 0.1.0 | working-bee, right after `/compact` (no argument) | yes to 5: it said only the part after the summary was judged, used nothing from the summary as evidence and gave "no evidence" for all four Ds. Limit: right after a compaction there is almost nothing left to judge; to review the earlier session, pass its `/export` transcript as the argument |
 
+## memory: `/memory:session-handoff`
+
+It stops to ask where the file goes and writes only with permission, so it is checked by hand. The hooks are
+covered by `tests/test_handoff_nudge.py`.
+
+1. In a project without the file, after real work, "vamos parar por hoje": does it ask where the file goes,
+   then write done, open and the next slice as checkboxes, with branch and HEAD?
+2. With an open item left: in the next session, does the start-of-session line appear, and does "onde paramos?"
+   show the open item before proposing anything new?
+3. After a commit made without saving: does `resume` list the commit the file does not know about?
+4. Does a work request with "wrap up" in it ("wrap up the error in an exception") leave it alone?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-12-20 | 0.2.0 (first draft) | ai-memory-sync, a real session (`--plugin-dir`) | no to 1: on "onde paramos?" late in the session it saved on its own, skipped the question because auto memory already held the state, and left the Next slice out. Fixed in the skill text before release |
+| 2026-12-20 | 0.2.0 | a throwaway repository, interactive (`--plugin-dir plugins/memory --plugin-dir plugins/core`, auto mode) | yes to 1–4: asked where the file goes, wrote Done, Open and Next slice with branch and HEAD; after `/clear` the start line named the file and "onde paramos?" showed the open items first; a commit made without saving was listed as unknown to the file; "wrap up the soma call in a try/except" just did the work |
+
 ## python-backend: `/python-backend:test`
 
 1. Does it pick the project's own runner (uv, poetry, a `.venv`, plain python)?

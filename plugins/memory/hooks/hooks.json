@@ -1,0 +1,28 @@
+{
+  "description": "working-bee memory: point Claude to the session handoff at the start of a session and when the user wraps up.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" handoff_nudge.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" handoff_nudge.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

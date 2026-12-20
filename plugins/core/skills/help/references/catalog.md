@@ -17,9 +17,9 @@ Runs on its own (hooks):
 - `guard_files.py`, on PreToolUse (Read, Grep, Edit, Write, MultiEdit, NotebookEdit): Keeps secret files out, protects frozen paths, asks before guard edits.
 - `pre_compact.py`, on PreCompact: Tell the summarizer which git facts to keep.
 
-## memory 0.1.0
+## memory 0.2.0
 
-Project memory that improves with use: /learn turns a mistake into a rule, /gotcha records a surprise, /agents-md keeps AGENTS.md accurate.
+Project memory that improves with use: /learn turns a mistake into a rule, /gotcha records a surprise, /agents-md keeps AGENTS.md accurate, /session-handoff saves where a session stopped and resumes from there.
 
 Needs: core.
 
@@ -28,6 +28,11 @@ Skills (you start them):
 - `/memory:agents-md init | audit | update`: Creates, audits or updates a project's AGENTS.md (the instructions every coding agent reads) and the CLAUDE.md that imports it.
 - `/memory:gotcha [the surprise, or empty to use the one just solved]`: Records a surprise that cost time (a tool, library, platform or environment behaving unexpectedly) in docs/gotchas.md with symptom, cause, fix and the date it was verified.
 - `/memory:learn [what went wrong, or empty to use the last correction]`: Turns a mistake into a one-line rule in the project's AGENTS.md (or CLAUDE.md), so the same mistake is not repeated in later sessions.
+- `/memory:session-handoff [save | resume]`: Saves where a work session stopped (what was done, what is still open, the next slice of the plan, as checkboxes) to the project's handoff file, and resumes from it in a new session by proposing the next slice.
+
+Runs on its own (hooks):
+
+- `handoff_nudge.py`, on SessionStart (startup, resume, clear); UserPromptSubmit: Point Claude to the session handoff.
 
 ## python-backend 0.1.0
 
@@ -93,7 +98,7 @@ Agents (skills start them):
 - `dev-workflow:qa`: Read-only quality gate for a finished slice. It checks that the approved tests are unchanged since approval, that every acceptance criterion has a test, and that the project's full verification passes. It then probes the new code for cases the tests miss. It reports PASS or FAIL with evidence.
 - `dev-workflow:security-reviewer`: Read-only reviewer that looks for security problems in a diff, such as injection, broken access control, secrets in code, unsafe deserialization, SSRF and path traversal, personal data leaking into logs or responses, and risky new dependencies. Each finding comes with how it would be exploited.
 
-## fluency 0.1.0
+## fluency 0.1.1
 
 Practice working with AI: /session-coach reviews how you collaborated with Claude in a session through the 4Ds of AI Fluency, with quotes as evidence and one thing to change next time.
 

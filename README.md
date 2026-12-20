@@ -14,12 +14,12 @@ subagents and parallel orchestration. Configure once, reuse in every repository.
 | Plugin | What it gives you | Status |
 |---|---|---|
 | [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings`; `/core:help` says what every plugin does | ✅ 0.2.1 |
-| [`memory`](plugins/memory/) | `/memory:learn` (a mistake becomes a one-line rule), `/memory:gotcha`, `/memory:agents-md init\|audit\|update` | ✅ 0.1.0 |
+| [`memory`](plugins/memory/) | `/memory:learn` (a mistake becomes a one-line rule), `/memory:gotcha`, `/memory:agents-md init\|audit\|update`, `/memory:session-handoff` (saves where a session stopped, resumes from there) | ✅ 0.2.0 |
 | [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: a new repository configured in minutes | ✅ 0.1.1 |
 | [`dev-workflow`](plugins/dev-workflow/) | planner, implementer, QA and reviewer subagents; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` runs slices in parallel background sessions | ✅ 0.2.1 |
 | [`python-backend`](plugins/python-backend/) | the Python hat: ruff after every edit, a test skill | ✅ 0.1.0 |
 | [`privacy`](plugins/privacy/) | asks before sensitive terms or personal data leave through files, commits, pushes or `gh` | ✅ 0.2.0 |
-| [`fluency`](plugins/fluency/) | `/fluency:session-coach`: how you worked with Claude in a session, by the 4Ds of AI Fluency, with quotes and one thing to change | ✅ 0.1.0 |
+| [`fluency`](plugins/fluency/) | `/fluency:session-coach`: how you worked with Claude in a session, by the 4Ds of AI Fluency, with quotes and one thing to change | ✅ 0.1.1 |
 
 ## Token cost
 
@@ -30,7 +30,7 @@ measured by running the hooks; `/core:help` (core 0.2.0) estimated from its size
 | Plugin (tokens) | Every session | Each time it runs | Hook text |
 |---|---|---|---|
 | `core` | ~270 | `/core:audit-settings` ~540; `/core:help` ~3k (it reads the catalog), ~4.5k for a plugin in depth | session brief ~60 per session; git facts ~160 per compaction; a guard adds a line only when it blocks or asks |
-| `memory` | ~380 | ~620 to ~930 per skill | none |
+| `memory` | ~530 (estimated with `/session-handoff`) | ~620 to ~930 per skill | ~25 per session where a handoff file exists; ~50 on a wrap-up prompt |
 | `python-backend` | ~120 | `/python-backend:test` ~520 | a few lines only when ruff leaves problems it cannot fix, fails, or is missing |
 | `privacy` | ~170 | `/privacy:terms` ~800 | ~40 per session; a line only when it asks |
 | `bootstrap` | ~240 | `/bootstrap` ~1.7k | none |

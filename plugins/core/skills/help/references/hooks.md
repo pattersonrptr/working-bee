@@ -66,6 +66,26 @@ prints becomes extra instructions for that summary (Claude Code caps it at
 
 Always exits 0: it must never block a compaction.
 
+## memory
+
+### `handoff_nudge.py`
+
+SessionStart and UserPromptSubmit hook: point Claude to the session handoff.
+
+No hook can make a skill run (hooks reference, checked 2026-12-20), and the
+SessionEnd output never reaches Claude. So this hook only adds one line of
+context, and the skill does the work:
+
+- SessionStart (startup, resume, clear): if the project's handoff file exists,
+  say so and name the skill that resumes from it. Only checks that the file
+  exists; never reads it.
+- UserPromptSubmit: if a short prompt reads like the user wrapping up ("vamos
+  parar por hoje", "wrap up"), ask Claude to save the handoff before ending.
+
+The handoff path comes from ``memory.handoff`` in ``.claude/working-bee.json``
+(ADR 0003), default ``docs/HANDOFF.md``. Always exits 0: a nudge must never
+stop a session or a prompt.
+
 ## python-backend
 
 ### `ruff_after_edit.py`
