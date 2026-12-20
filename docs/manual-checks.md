@@ -91,6 +91,7 @@ The eval feeds it an exported file; real use reviews the session in context. The
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-12-20 | 0.1.0 | working-bee, the session that built it (no argument, no compaction) | yes to 1–4; the author found the points useful and saved the eval rule with `/memory:learn`; 5 not tested yet |
+| 2026-12-20 | 0.1.0 | working-bee, right after `/compact` (no argument) | yes to 5: it said only the part after the summary was judged, used nothing from the summary as evidence and gave "no evidence" for all four Ds. Limit: right after a compaction there is almost nothing left to judge; to review the earlier session, pass its `/export` transcript as the argument |
 
 ## python-backend: `/python-backend:test`
 
