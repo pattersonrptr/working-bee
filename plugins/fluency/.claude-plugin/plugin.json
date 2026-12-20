@@ -1,6 +1,6 @@
 {
   "name": "fluency",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Practice working with AI: /session-coach reviews how you collaborated with Claude in a session, through the 4Ds of AI Fluency (Delegation, Description, Discernment, Diligence), with evidence from the session and one thing to do differently next time.",
   "author": {
     "name": "Patterson Silva",

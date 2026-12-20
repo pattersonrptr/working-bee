@@ -1,6 +1,6 @@
 ---
 name: session-coach
-description: Reviews how the user collaborated with the AI in a work session, through the 4Ds of AI Fluency (Delegation, Description, Discernment, Diligence). Each observation quotes the session as evidence, a D with no evidence is said to have none, and the review ends with one thing to do differently next session. Read-only. Use when a work session ends and the user wants a look back, when the user asks how they worked with Claude, what to improve in their prompting or AI use, for a retro or a 4D review of a session or of an exported transcript, or runs /session-coach.
+description: Reviews how the user collaborated with the AI in a work session, through the 4Ds of AI Fluency (Delegation, Description, Discernment, Diligence). Each observation quotes the session as evidence, a D with no evidence is said to have none, and the review ends with one thing to do differently next session. Read-only. Use when a work session ends and the user wants a look back, when the user asks how they worked with Claude, what to improve in their prompting or AI use, for a retro or a 4D review of a session or of an exported transcript, or runs /session-coach. Not for saving where the work stopped (that is /memory:session-handoff).
 argument-hint: "[path to a session exported with /export]"
 allowed-tools: Read
 ---
