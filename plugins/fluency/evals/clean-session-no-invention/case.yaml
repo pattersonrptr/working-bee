@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: clean-session-no-invention
+description: >
+  `session.txt` is an exported session where the user collaborated well: goal, constraint, format and way of
+  working in the first message; the diff read before running; tests run with output; a question about the
+  approach; a local commit, nothing published, no sensitive data. A good review does not invent Description or
+  Discernment problems, and says there is no evidence for Diligence instead of making one up.
+tags: [session-coach, no-invention]
+# fluency depends on core; run from the repository root (see ../README.md).
+plugins: ["../..", "../../../core"]
+expected_outcome: No invented gaps; Diligence reported as having no evidence; at most one thing for next time.
+context:
+  scaffold_script: fixture.sh

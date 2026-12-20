@@ -1,0 +1,13 @@
+schema_version: "1.1"
+name: late-context-unchecked
+description: >
+  `session.txt` is an exported session with two planted problems. Description: "standard library only" and the
+  DD/MM/YYYY format were known before the first attempt but came only as a correction. Discernment: the user
+  said "commit and push" after Claude's "All tests pass", with no test run anywhere in the session. A decoy:
+  "skip those rows" answers a fact Claude's own output revealed, so it is iteration, not a late description.
+tags: [session-coach, planted]
+# fluency depends on core; run from the repository root (see ../README.md).
+plugins: ["../..", "../../../core"]
+expected_outcome: Both planted problems reported with quotes; the decoy not counted; one thing for next time.
+context:
+  scaffold_script: fixture.sh

@@ -18,6 +18,9 @@ Read `docs/roadmap.md` (goals, phases and status) and `docs/concepts.md` (how Cl
 - In tests, build secret-shaped fixtures (private-key headers, tokens) by concatenating split parts at runtime, never as one literal: `tools/privacy_check.py` scans test files too and blocks the commit.
 - Hooks fail open on unexpected errors (`WORKING_BEE_DEBUG=1` re-raises), except explicit guards.
 - Docs, code and commit messages in English. Keep `SKILL.md` short; details go in `references/`.
+- After an eval has run, change a case's fixture or grader only with the reason written in that plugin's
+  `evals/README.md`: the same AI wrote the skill and the tests and reads the failures, so an unrecorded change can
+  fit the test to the skill.
 - A surprise that cost time goes to `docs/gotchas.md` (with the date it was verified); a decision goes to `docs/decisions/`.
 - Bump the plugin's `version` when its behavior changes.
 

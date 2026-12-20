@@ -92,3 +92,13 @@ Agents (skills start them):
 - `dev-workflow:planner`: Read-only planner that turns a goal into a plan grounded in the code. It reads the project's rules, the relevant code and any linked issue, then returns the approach, the options it rejected, small slices with tests-first acceptance criteria, risks and open questions. It never edits.
 - `dev-workflow:qa`: Read-only quality gate for a finished slice. It checks that the approved tests are unchanged since approval, that every acceptance criterion has a test, and that the project's full verification passes. It then probes the new code for cases the tests miss. It reports PASS or FAIL with evidence.
 - `dev-workflow:security-reviewer`: Read-only reviewer that looks for security problems in a diff, such as injection, broken access control, secrets in code, unsafe deserialization, SSRF and path traversal, personal data leaking into logs or responses, and risky new dependencies. Each finding comes with how it would be exploited.
+
+## fluency 0.1.0
+
+Practice working with AI: /session-coach reviews how you collaborated with Claude in a session through the 4Ds of AI Fluency, with quotes as evidence and one thing to change next time.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/fluency:session-coach [path to a session exported with /export]`: Reviews how the user collaborated with the AI in a work session, through the 4Ds of AI Fluency (Delegation, Description, Discernment, Diligence). Each observation quotes the session as evidence, a D with no evidence is said to have none, and the review ends with one thing to do differently next session. Read-only.

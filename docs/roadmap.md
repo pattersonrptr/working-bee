@@ -58,6 +58,7 @@ working-bee/
 │   ├── dev-workflow/    # subagents + /plan /slice /review /deliver
 │   ├── python-backend/  # Python hat (ruff, pytest, Django/FastAPI)
 │   ├── privacy/         # personal data out of commits and context
+│   ├── fluency/         # /session-coach: how the session used AI, by the 4Ds
 │   ├── scraping/        # (phase 7) ethical collection
 │   ├── infra-gcp/       # (phase 7) Terraform/gcloud with brakes
 │   └── voice/           # (to decide) voice conversation skill, Windows only
@@ -87,6 +88,7 @@ working-bee/
 | **dev-workflow** ✅ | Agents: `planner`, `plan-analyst` (pragmatic, sceptic, security lenses), `implementer`, `qa`, `correctness-reviewer`, `security-reviewer`, `architecture-reviewer` (the project's written rules only), `adversarial-reviewer`. Skills: `/plan` (plan → GitHub Issues), `/slice` (tests-first slice → PR), `/review` (parallel reviewers + adversarial pass), `/quiz`, `/dependabot-triage`, `/deliver` (one background session per slice, [ADR 0007](decisions/0007-deliver-with-background-sessions.md)) | none yet; models fixed per role ([ADR 0006](decisions/0006-review-by-a-team.md)) | the author's project skills and agent, generalized |
 | **python-backend** ✅ | Post-edit hook: `ruff check --fix` + `ruff format`. Test skill (detects poetry/uv/pytest) | runner (auto, venv, uv, poetry, path) | the author's project hook |
 | **privacy** ✅ | Hook that asks before sensitive terms (lists outside the repo, [ADR 0004](decisions/0004-privacy-term-lists.md)) or personal data found by detectors ([ADR 0005](decisions/0005-privacy-asks-and-detects.md)) leave through writes, commits, pushes and `gh`/`curl` text; per-project approvals; `/privacy:terms` adds and suggests terms. The pre-commit comes from `/bootstrap` | personal terms file, detectors on/off | the author's privacy pre-commit hooks |
+| **fluency** ✅ | Skill `/fluency:session-coach`: reviews the user's collaboration with the AI in a session (in context, or a `/export` file) by the 4Ds of AI Fluency, with quotes as evidence and one thing to change; eval plus manual check (ADR 0008, update of 2026-12-20) | none | the AI Fluency framework (Dakan and Feller, CC BY-NC-SA 4.0): names of the competencies only |
 | **scraping** (phase 7) | Guardrails and skill for ethical collection: robots.txt, human pace, daily limits, personal data | limits | |
 | **infra-gcp** (phase 7) | Hook: `terraform apply/destroy`, `gcloud ... create/delete` ask first; skill to review a Terraform plan | allowed projects | |
 | **voice** (?) | Voice conversation skill (dictation + speech, pt/en, Windows) | voice, speed | the author's personal skill |

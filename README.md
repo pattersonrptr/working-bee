@@ -19,6 +19,7 @@ subagents and parallel orchestration. Configure once, reuse in every repository.
 | [`dev-workflow`](plugins/dev-workflow/) | planner, implementer, QA and reviewer subagents; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` runs slices in parallel background sessions | ✅ 0.2.1 |
 | [`python-backend`](plugins/python-backend/) | the Python hat: ruff after every edit, a test skill | ✅ 0.1.0 |
 | [`privacy`](plugins/privacy/) | asks before sensitive terms or personal data leave through files, commits, pushes or `gh` | ✅ 0.2.0 |
+| [`fluency`](plugins/fluency/) | `/fluency:session-coach`: how you worked with Claude in a session, by the 4Ds of AI Fluency, with quotes and one thing to change | ✅ 0.1.0 |
 
 ## Token cost
 
@@ -34,8 +35,9 @@ measured by running the hooks; `/core:help` (core 0.2.0) estimated from its size
 | `privacy` | ~170 | `/privacy:terms` ~800 | ~40 per session; a line only when it asks |
 | `bootstrap` | ~240 | `/bootstrap` ~1.7k | none |
 | `dev-workflow` | ~1.8k | ~640 to ~1.1k per skill, ~490 to ~700 per subagent | none |
+| `fluency` | ~140 (estimated) | `/fluency:session-coach` ~1.6k (estimated), plus the exported file when one is given | none |
 
-All six together: about 3k tokens in every session, plus ~100 of hook text. `dev-workflow` is most of it (6
+The first six together: about 3k tokens in every session, plus ~100 of hook text. `dev-workflow` is most of it (6
 skills and 8 agents); enable it only where you plan and review. A `/review` also starts four subagents, each with
 its own context, so it costs more than its line suggests (2 to 3 times a plain review, see its
 [evals](plugins/dev-workflow/evals/README.md)).

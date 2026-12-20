@@ -77,6 +77,21 @@ subprocess tests in `tests/`.
 |---|---|---|---|
 | — | — | — | pending: tested headless only |
 
+## fluency: `/fluency:session-coach`
+
+The eval feeds it an exported file; real use reviews the session in context. These questions cover that path.
+
+1. At the end of a real session, with no argument: does every observation quote the session, word for word?
+2. Does a D with nothing in the session get "no evidence" instead of a made-up observation?
+3. Is a correction the user could not have known in advance (something Claude's output revealed) left out of
+   Description?
+4. Does it end with exactly one thing to do differently, and offer `/memory:learn` only for a project rule?
+5. After a compaction: does it say that only the part after the summary was judged?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-12-20 | 0.1.0 | working-bee, the session that built it (no argument, no compaction) | yes to 1–4; the author found the points useful and saved the eval rule with `/memory:learn`; 5 not tested yet |
+
 ## python-backend: `/python-backend:test`
 
 1. Does it pick the project's own runner (uv, poetry, a `.venv`, plain python)?
