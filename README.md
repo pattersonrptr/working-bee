@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/media/working-bee.png" alt="The working-bee mascot: a smiling bee in a hard hat, holding a wrench" width="240">
+</p>
+
 # working-bee
 
 > A **working bee** is what Australians call a mutirão: neighbours turning up to get done together what nobody
