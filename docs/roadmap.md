@@ -3,7 +3,7 @@
 > **working bee** (Australian and British English) is a mutirão: people who get together to do, for free, a job
 > nobody would finish alone. Here the neighbours are agents, and the barn is your project.
 
-Living document. Status on 2026-12-09: **phases 0 to 5 done**; phase 6 in progress. The repository is public.
+Living document. Status on 2026-12-22: **phases 0 to 5 done**; phase 6 in progress. The repository is public.
 
 ## 1. Goals
 
@@ -121,7 +121,7 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 | 3. bootstrap + hats | ✅ 2026-11-24, validated by the author: `privacy` in two private projects (0.1.0, then 0.2.0 asks instead of blocking); `/bootstrap` on an empty repository and on one with `CLAUDE.md` but no `AGENTS.md` (rules migrated, none lost). Merged in PR #2 |
 | 4. dev-workflow | ✅ 2026-11-24, validated in Garimpei: a real bug went `/dev-workflow:plan` (3 issues; the analysts changed the approach) → `/dev-workflow:slice` (tests approved, implementer, QA, review, Postgres check) → PR, green CI, merged by the author. The project's own architecture reviewer still caught a point the plugin's missed; lessons went back into the agents. `/quiz` and `/dependabot-triage` were tested headless only |
 | 5. Orchestration | ✅ 2026-12-06: `/deliver` validated in Garimpei (issues #312 and #313 built in parallel, PRs #314 and #315 merged; the second branch took the first's merge and resolved the conflict). Agent-team experiment done: not adopted (findings below) |
-| 6. Quality and launch | 🔄 steps 1–4 done 2026-12-09: ADR 0008; evals (`/review` ties a plain review on Opus 5.5, `/core:audit-settings` +19 points, `/memory:learn` 1.00 vs 0.87, `/memory:gotcha` 1.00 vs 0.71); token cost in the README; tags and releases for the six plugins. `docs/manual-checks.md` holds the rest. `/core:help` (core 0.2.0, 0.2.1); a stranger installed `core` from GitHub with the 2 commands. Next: launch README |
+| 6. Quality and launch | 🔄 steps 1–4 done 2026-12-09: ADR 0008; evals (`/review` ties a plain review on Opus 5.5, `/core:audit-settings` +19 points, `/memory:learn` 1.00 vs 0.87, `/memory:gotcha` 1.00 vs 0.71); token cost in the README; tags and releases for the six plugins. `docs/manual-checks.md` holds the rest. `/core:help` (core 0.2.0, 0.2.1); a stranger installed `core` from GitHub with the 2 commands. 2026-12-20: `fluency` 0.1.1 and `/memory:session-handoff` (memory 0.2.0). 2026-12-22: launch README with mascot and GIFs, `README.pt-BR.md`, social preview, CONTRIBUTING. Next: launch post |
 | 7. Optional | — |
 
 ### Phase 5: findings from the real test (2026-12-06, fixed in `/deliver` the same day)
