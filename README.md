@@ -33,6 +33,10 @@ subagents and parallel orchestration. Configure once, reuse in every repository.
 
 *Forgot which command does what? `/core:help` tells you. Sped up 1.4x, with Claude asked for a shorter answer than usual.*
 
+![Claude Code runs /memory:learn with a correction about prices, proposes a one-line rule, and adds it to AGENTS.md after a yes](docs/media/memory-learn.gif)
+
+*A correction becomes a one-line rule in `AGENTS.md`, written only after you say yes. Sped up 1.4x, with short answers requested.*
+
 ## Token cost
 
 Every enabled plugin puts its skill and agent descriptions in every session; the full text loads only when a skill
