@@ -6,6 +6,7 @@ import json
 import re
 import sys
 
+import pytest
 from conftest import ROOT
 
 sys.path.insert(0, str(ROOT / "tools"))
@@ -32,8 +33,9 @@ def test_help_catalog_names_every_skill_and_hook():
             assert f"`{script.name}`" in catalog
 
 
-def test_readme_plugin_table_matches_the_manifests():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+@pytest.mark.parametrize("name", ["README.md", "README.pt-BR.md"])
+def test_readme_plugin_table_matches_the_manifests(name):
+    readme = (ROOT / name).read_text(encoding="utf-8")
     rows = dict(re.findall(r"^\| \[`([\w-]+)`\]\(plugins/[\w-]+/\) \|.*\| ✅ (\d+\.\d+\.\d+)", readme, re.M))
     expected = {}
     for entry in MARKETPLACE["plugins"]:
