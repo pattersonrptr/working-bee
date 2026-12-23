@@ -35,7 +35,7 @@ lists as recognizers). None of them checks commits and pushes from the agent's s
 4. **Terms without a text editor:** `/privacy:terms add|suggest|count`. Its CLI appends and checks terms but never
    prints a list. The personal list defaults to `~/.config/working-bee/sensitive-terms.txt`, so the plugin option
    is optional.
-5. **What a filter cannot see** (how an employer's product works inside) is a rule for the agent, in the user's
+5. **What a filter cannot see** (how a private product works inside) is a rule for the agent, in the user's
    own `~/.claude/CLAUDE.md`, not a pattern.
 
 ## Consequences
