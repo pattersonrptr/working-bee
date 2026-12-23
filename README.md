@@ -11,6 +11,10 @@ Claude Code plugins for a developer who works solo but wants the habits of a tea
 expensive mistakes, project memory that turns errors into rules, a one-command project bootstrap, reviewer
 subagents and parallel orchestration. Configure once, reuse in every repository.
 
+![Claude Code runs git push origin main; the core plugin blocks it because main is protected, and Claude offers a feature branch and a pull request](docs/media/guard-push.gif)
+
+*The `core` guard stopping a push to `main`. The block is real; Claude was only asked to keep its answer short.*
+
 **Status:** phases 0 to 4 of the [roadmap](docs/roadmap.md) are done; phase 5 (orchestration) is in progress.
 
 ## Plugins
