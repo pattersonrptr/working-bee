@@ -30,11 +30,14 @@ show in the code. Do not show the questions in advance.
 
 Ask one question, then wait for the author's answer, in their language. After each answer:
 
-- **Right**, **partly** or **missed**, in one word.
+- **Right**, **partly** or **missed**, in one word. Right means every part of the question was answered: if one
+  part was left out, it is partly.
 - The evidence: `path:line` and one sentence on what the code really does.
 - For partly or missed, the piece that was missing.
 
-Then the next question. If the author says "skip" or "I don't know", give the answer with evidence and go on.
+After a partly or a missed, ask the author once to explain it back in their own words, then go on. The explanation
+does not change the grade. If the author says "skip" or "I don't know", at any point, give the answer with evidence
+(unless it was already given) and go on.
 
 ## 3. Close
 

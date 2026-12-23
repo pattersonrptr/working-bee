@@ -65,7 +65,7 @@ subprocess tests in `tests/`.
 
 | Date | Version | Where | Result |
 |---|---|---|---|
-| — | — | — | pending: tested headless only |
+| 2026-12-23 | 0.2.1 | Garimpei PR #357, a new interactive session | yes to 1–3 (five questions, one graded partly). Two findings: an answer that left out half of the question was graded right, and the author was asked to explain a missed answer back, which helped but was not in the skill. Both written into the skill in 0.2.2, not yet rerun |
 
 ## dev-workflow: `/dependabot-triage`
 
