@@ -11,7 +11,8 @@
 
 Plugins do Claude Code para quem desenvolve sozinho, mas quer os hábitos de uma equipe: proteções que barram os
 erros caros, memória de projeto que transforma erro em regra, configuração de um repositório com um comando,
-subagentes revisores e trabalho em paralelo. Configure uma vez e use em todos os repositórios.
+subagentes revisores e trabalho em paralelo. Configure uma vez e use em todos os repositórios. Também serve para
+equipes de verdade: a configuração pode ir junto com o repositório.
 
 ![O Claude Code roda git push origin main; o plugin core bloqueia porque a main é protegida, e o Claude sugere uma feature branch e um pull request](docs/media/guard-push.gif)
 
@@ -105,6 +106,8 @@ python -m pytest -q                      # testes dos hooks (subprocesso, JSON d
 claude plugin validate . --strict        # catálogo e manifestos
 git config core.hooksPath .githooks      # checagem de privacidade antes de cada commit
 ```
+
+Quer ajudar? Veja o [CONTRIBUTING.md](CONTRIBUTING.md); issues em português são bem-vindas.
 
 Em inglês: como as peças do Claude Code se encaixam, em [docs/concepts.md](docs/concepts.md); surpresas que custaram
 tempo, em [docs/gotchas.md](docs/gotchas.md); decisões, em [docs/decisions/](docs/decisions/).

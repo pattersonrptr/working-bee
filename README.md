@@ -11,7 +11,8 @@
 
 Claude Code plugins for a developer who works solo but wants the habits of a team: guardrails that stop the
 expensive mistakes, project memory that turns errors into rules, a one-command project bootstrap, reviewer
-subagents and parallel orchestration. Configure once, reuse in every repository.
+subagents and parallel orchestration. Configure once, reuse in every repository. Works for real teams too: the
+setup can travel with the repository.
 
 ![Claude Code runs git push origin main; the core plugin blocks it because main is protected, and Claude offers a feature branch and a pull request](docs/media/guard-push.gif)
 
@@ -104,6 +105,8 @@ python -m pytest -q                      # hook tests (subprocess, real event JS
 claude plugin validate . --strict        # catalog and manifests
 git config core.hooksPath .githooks      # privacy check before every commit
 ```
+
+Want to help? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 How Claude Code's pieces fit together: [docs/concepts.md](docs/concepts.md). Surprises that cost time:
 [docs/gotchas.md](docs/gotchas.md). Decisions: [docs/decisions/](docs/decisions/).
