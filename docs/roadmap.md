@@ -17,8 +17,7 @@ Living document. Status on 2026-12-09: **phases 0 to 5 done**; phase 6 in progre
 
 ## 2. Principles (not negotiable)
 
-- **Inspiration, never copying.** Ideas come from public documentation and from patterns seen in professional use
-  of Claude Code. No code, text, internal names or processes are taken from proprietary sources.
+- **Licenses respected.** Third-party code or text comes in only with a compatible license, and credited.
 - **Local first.** Commit locally; push and open PRs only after the change was validated running.
 - **Defend every line.** Nothing goes in that the author cannot explain.
 - **Privacy by default.** A privacy check runs from the first commit. Secrets, tokens and personal data never enter
