@@ -29,6 +29,10 @@ subagents and parallel orchestration. Configure once, reuse in every repository.
 | [`privacy`](plugins/privacy/) | asks before sensitive terms or personal data leave through files, commits, pushes or `gh` | ✅ 0.2.0 |
 | [`fluency`](plugins/fluency/) | `/fluency:session-coach`: how you worked with Claude in a session, by the 4Ds of AI Fluency, with quotes and one thing to change | ✅ 0.1.1 |
 
+![Claude Code runs /core:help and shows a table of tasks with the command for each, then what the hooks do on their own](docs/media/core-help.gif)
+
+*Forgot which command does what? `/core:help` tells you. Sped up 1.4x, with Claude asked for a shorter answer than usual.*
+
 ## Token cost
 
 Every enabled plugin puts its skill and agent descriptions in every session; the full text loads only when a skill
