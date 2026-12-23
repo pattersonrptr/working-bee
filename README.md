@@ -15,7 +15,24 @@ subagents and parallel orchestration. Configure once, reuse in every repository.
 
 *The `core` guard stopping a push to `main`. The block is real; Claude was only asked to keep its answer short.*
 
-**Status:** phases 0 to 4 of the [roadmap](docs/roadmap.md) are done; phase 5 (orchestration) is in progress.
+## Install
+
+Inside Claude Code:
+
+```
+/plugin marketplace add pattersonrptr/working-bee
+/plugin install core@working-bee
+```
+
+Start with `core`: the guards work from the next session, with nothing to configure. Add the others the same way
+when you need them, and run `/core:help` to see what you have. The hooks need Python 3.10 or newer.
+
+From a shell, use `claude plugin install core@working-bee`, with `--scope project` to enable it for everyone who
+opens the repository or `--scope local` for just you there. Per-project rules (protected branches, frozen files,
+files to read first) go in `.claude/working-bee.json`; see the [core README](plugins/core/README.md).
+
+**Status:** version 0.x, used by the author in real projects. Phases 0 to 5 of the [roadmap](docs/roadmap.md) are done;
+phase 6 (quality and launch) is in progress.
 
 ## Plugins
 
@@ -37,6 +54,25 @@ subagents and parallel orchestration. Configure once, reuse in every repository.
 
 *A correction becomes a one-line rule in `AGENTS.md`, written only after you say yes. Sped up 1.4x, with short answers requested.*
 
+## Does it help?
+
+Skills that can be graded are tested with and without the plugin, three runs each, on Opus 5.5. These are small
+suites, one or two cases per skill, so read them as evidence, not proof. The score is the share of checks passed.
+
+| Skill | With | Without | What made the difference |
+|---|---|---|---|
+| [`/core:audit-settings`](plugins/core/evals/README.md) | 0.96 | 0.78 | every run without it missed a deny rule that blocks nothing |
+| [`/memory:learn`](plugins/memory/evals/README.md) | 1.00 | 0.87 | proposes a guard, not only a rule, after a costly mistake |
+| [`/memory:gotcha`](plugins/memory/evals/README.md) | 1.00 | 0.71 | updates the existing entry instead of adding a second one |
+| [`/fluency:session-coach`](plugins/fluency/evals/README.md), session with problems | 0.95 | 0.62 | quotes the session as evidence |
+| [`/fluency:session-coach`](plugins/fluency/evals/README.md), clean session | 0.60 | 0.00 | does not find problems in every area, but still never says "nothing to change" |
+| [`/dev-workflow:review`](plugins/dev-workflow/evals/README.md) | 1.00 | 1.00 | **none: a tie, at 2 to 3 times the cost** |
+
+The tie is real: on small changes, a plain Opus review already finds the planted bugs, and no case has shown yet
+where the review team pays off. The hooks are not in the table because they do not depend on the model: each rule
+has a test that must block and one that must pass. What gets an eval, and why:
+[ADR 0008](docs/decisions/0008-what-gets-an-eval.md).
+
 ## Token cost
 
 Every enabled plugin puts its skill and agent descriptions in every session; the full text loads only when a skill
@@ -53,29 +89,15 @@ measured by running the hooks; `/core:help` (core 0.2.0) estimated from its size
 | `dev-workflow` | ~1.8k | ~640 to ~1.1k per skill, ~490 to ~700 per subagent | none |
 | `fluency` | ~140 (estimated) | `/fluency:session-coach` ~1.6k (estimated), plus the exported file when one is given | none |
 
-The first six together: about 3k tokens in every session, plus ~100 of hook text. `dev-workflow` is most of it (6
+All seven together: about 3.3k tokens in every session, plus ~100 of hook text. `dev-workflow` is most of it (6
 skills and 8 agents); enable it only where you plan and review. A `/review` also starts four subagents, each with
 its own context, so it costs more than its line suggests (2 to 3 times a plain review, see its
 [evals](plugins/dev-workflow/evals/README.md)).
 
-## Install
-
-From a local clone:
-
-```
-claude plugin marketplace add ./working-bee
-claude plugin install core@working-bee
-```
-
-Inside Claude Code: `/plugin marketplace add ./working-bee`, then `/plugin install core@working-bee`.
-Use `--scope project` to enable it for everyone who opens a repository, or `--scope local` just for you.
-
-Per-project rules (protected branches, frozen files, files to read first) go in `.claude/working-bee.json`;
-see the [core README](plugins/core/README.md).
-
 ## Development
 
 ```
+claude plugin marketplace add .          # use this clone instead of GitHub
 python -m pytest -q                      # hook tests (subprocess, real event JSON)
 claude plugin validate . --strict        # catalog and manifests
 git config core.hooksPath .githooks      # privacy check before every commit
