@@ -23,6 +23,11 @@
       "description": "The Python hat: ruff fixes and formats every Python file Claude edits; /test runs pytest with the project's own runner."
     },
     {
+      "name": "go",
+      "source": "./plugins/go",
+      "description": "The Go hat: gofmt formats every Go file Claude edits; /go:test runs the narrow test, go vet and the whole suite of the right module, without downloading anything."
+    },
+    {
       "name": "privacy",
       "source": "./plugins/privacy",
       "description": "Asks before sensitive terms or personal data (e-mails, phones, CPF, addresses, internal hosts) leave through files, commits, pushes or published text."

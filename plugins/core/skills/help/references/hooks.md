@@ -111,6 +111,38 @@ Settings, last layer wins: defaults; the plugin option ``runner``; the
 The tool already ran, so this hook never blocks anything. Any unexpected error
 is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
 
+## go
+
+### `gofmt_after_edit.py`
+
+PostToolUse hook for Edit and Write: gofmt formats the Go file just changed.
+
+1. ``gofmt`` gets the file on stdin, with no arguments, from the project root.
+   The file is written only when the result is different, with the line
+   endings it had. If it changed while gofmt was running, it is left alone.
+2. A syntax error is handed back to Claude next to the tool result
+   (``"decision": "block"``), so it fixes it while the file is still fresh.
+   The file stays as it is.
+3. If gofmt crashes, hangs or cannot start, or the file cannot be written,
+   Claude gets a note. If gofmt cannot be found, Claude is told once per
+   session, not on every edit.
+
+Which gofmt runs: the first one on PATH. Relative PATH entries and anything
+inside the project are skipped, so a repository cannot put its own there.
+The hook itself installs and downloads nothing. If that gofmt is a version
+manager's shim (asdf, mise, goenv), the shim picks the version: it may read the
+project's version file and, depending on its settings, install a missing one.
+
+Files in a ``vendor`` or ``testdata`` folder are left alone: vendored code is
+not ours, and test data may be badly formatted on purpose.
+
+Settings: the ``"go"`` object in the project's ``.claude/working-bee.json``.
+``format: false`` never writes the file, but syntax errors still go back.
+``report: false`` formats and hands nothing back. With both off, nothing runs.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
 ## privacy
 
 ### `guard_terms.py`
