@@ -41,7 +41,9 @@ Then ask for the OK. More than three to start means asking which three first. Ru
 
 `-w` is required: without it, a background session works in the main checkout until its first file edit, so
 `/slice`'s `git switch` would move the author's checkout. Each session runs in its own worktree and stops for the
-author to approve the tests and before any push; questions about the slice may stop it too. Never pass a
+author to approve the tests and before any push; questions about the slice may stop it too. If the project's
+`AGENTS.md` turns on `/slice`'s automatic mode, say so before asking for the OK, because the sessions will follow
+it. "Automatic" said in this conversation does not reach them. Never pass a
 permission mode or `--dangerously-skip-permissions`.
 
 Report each printed session id and end with: "Open one terminal tab with `claude agents`: it lists every

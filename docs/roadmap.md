@@ -192,9 +192,9 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 - **A help command** (requested 2026-12-08, build at the end of phase 6): a way for the author, or anyone who added
   the marketplace, to see what each plugin does, including the hooks that act silently, without reading the
   code. Ideas in the session notes; decide the shape before building.
-- **Automatic mode for `/dev-workflow:slice`** (requested 2026-12-24, pending, to be planned): the two approval
-  stops get in the way when Claude Code runs in auto mode. Make them configurable, opt-in, with today's behavior as
-  the default. It should still stop for what matters, such as urgent or risky cases; which ones is open.
+- ~~Automatic mode for `/dev-workflow:slice`~~ **done** (2026-12-24, dev-workflow 0.3.0, issue #22): opt-in, by word
+  or with a line in `AGENTS.md`; manual stays the default
+  ([ADR 0010](decisions/0010-slice-automatic-mode.md)).
 - **Plugins for other languages** (requested 2026-12-24, pending, to be planned): only Python has its own plugin
   (`python-backend`). The author wants to add others; which ones and when is open.
 - ~~`/dev-workflow:plan` offers `/deliver`~~ **done** (2026-12-24, dev-workflow 0.2.3): when two or more filed issues

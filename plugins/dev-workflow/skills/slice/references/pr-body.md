@@ -34,6 +34,12 @@ Closes #<issue>
 
 End with the Claude Code line, if the project's commits or PRs use one.
 
+## Automatic mode
+
+When nobody reviewed the work, the pull request is a draft and its first line is "Automatic run: nobody has reviewed
+these tests or this code yet." Replace "Approved by the author on <date> in <commit>" with "Written and frozen in
+<commit>, not reviewed", and "approved" with "frozen" in the QA line.
+
 ## Red, the right way
 
 A good red fails **on an assertion**: the test runs and the result is wrong. A red caused by an import error or

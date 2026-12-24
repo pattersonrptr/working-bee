@@ -69,6 +69,8 @@ subprocess tests in `tests/`.
 |---|---|---|---|
 | 2026-11-24 | 0.1.0 | Garimpei, a real bug | yes to 1–3 (3 issues; the analysts changed the approach; PR merged) |
 | 2026-12-06 | 0.2.0 | Garimpei issues #312 and #313 | yes to 4 after fixes the same day (see roadmap, phase 5 findings) |
+| 2026-12-24 | 0.3.0 | a real automatic `/slice` on a private repository (headless, Claude Code in auto mode): tests, code, QA, review, push, draft PR, no question asked, not merged | yes to 8, except that no standing merge rule was present |
+| 2026-12-24 | 0.3.0 | 7 to 11 simulated headless (Opus, dry run, nine situations) | yes to 7–11; 0.2.3 fails 8. Not run for real yet: a public repository, and a background session from `/deliver` |
 | 2026-12-24 | 0.2.3 | the end of `/plan` simulated headless (Opus, dry run, three scenarios) | yes to 5 and 6; 0.2.2 fails 5 on the same prompt. A real `/plan` run is still to do |
 
 ## dev-workflow: `/quiz`

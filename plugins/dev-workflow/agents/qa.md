@@ -16,6 +16,8 @@ it.
 
 1. **Approved tests untouched.** Run `git diff --stat <approval commit> -- <approved test files>`, using the commit
    and files the prompt names. Any change here is FAIL, whatever the reason.
+   If the prompt says the tests are frozen but not reviewed (automatic mode), the check is the same: write "frozen",
+   not "approved", in your report.
 2. **Acceptance covered.** Map each acceptance criterion to the test that proves it. A criterion with no test
    is FAIL. So is a test that cannot fail: one that asserts nothing, or mocks the very code it is meant to test.
 3. **Full verification.** Run every check in `AGENTS.md` (or the commands the prompt names), not only the new

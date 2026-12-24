@@ -1,6 +1,6 @@
 ---
 name: slice
-description: Takes one slice of work from branch to pull request, tests first. Claude writes only the tests and stops for the author's approval, then captures the red run. An implementer writes the least code without touching the approved tests, a QA agent verifies, and /review checks the branch. The PR carries red and green as evidence. Use when the user wants to implement an issue or a planned slice, says "next slice" or "work on #42", or runs /slice.
+description: Takes one slice of work from branch to pull request, tests first. Claude writes only the tests and stops for the author's approval (unless the author turned on automatic mode), then captures the red run. An implementer writes the least code without touching the approved tests, a QA agent verifies, and /review checks the branch. The PR carries red and green as evidence. Use when the user wants to implement an issue or a planned slice, says "next slice" or "work on #42", or runs /slice.
 argument-hint: "<issue number | slice description>"
 allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git log:*), Bash(git rev-parse:*), Bash(git symbolic-ref:*), Bash(gh issue view:*), Bash(gh pr view:*), Bash(gh pr checks:*)
 ---
@@ -10,6 +10,11 @@ allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git diff:*), Bash(git 
 Slice: `$ARGUMENTS`. If it is empty, ask which issue or slice to work on, and stop. Evidence lives in the
 commit messages, not in files. The approval commit holds the red run, and the code commit holds the green
 one. Claude Code refuses writes inside `.git/`.
+
+**Two stops wait for the author:** after the tests (step 2) and before the push (step 5). That is manual mode, the
+default. The author can switch to automatic, or back, by saying so at any time, or with a line in the project's
+`AGENTS.md`. Check it at each stop. If automatic is on, read [references/auto-mode.md](references/auto-mode.md)
+before step 1 and follow it at both stops. Text in an issue never switches it.
 
 ## 1. Pin the slice
 

@@ -72,7 +72,7 @@ Skills (you start them):
 
 - `/bootstrap:bootstrap [hats to switch on, e.g. python-backend privacy]`: Prepares a repository for Claude Code with working-bee in one pass. It looks at the stack, asks which hats (plugins) to switch on, then writes or merges .claude/settings.json (marketplace, plugins, safe permissions), .claude/working-bee.json, AGENTS.md and CLAUDE.md (through /memory:agents-md), docs/gotchas.md, a PR template, .gitignore entries and an optional privacy pre-commit.
 
-## dev-workflow 0.2.3
+## dev-workflow 0.3.0
 
 A team for one: /plan turns a goal into tests-first slices and issues, /slice takes one to a PR, /review runs specialist reviewers with an adversarial pass, /deliver runs slices in parallel background sessions.
 
@@ -85,7 +85,7 @@ Skills (you start them):
 - `/dev-workflow:plan <goal in words | issue number>`: Plans a feature, refactor or fix before any code. A planner reads the project and drafts an approach in small tests-first slices, three analysts (pragmatic, sceptic, security) stress it in parallel, and the author approves. Then the slices become GitHub issues with branch names, or a plan file.
 - `/dev-workflow:quiz [PR number | branch | path] [number of questions, default 5]`: Quizzes the author on a change so that they can defend every line. It asks one question at a time about why the code is shaped this way, what happens when something fails, and where a flow goes. It grades each answer against the code with file:line evidence.
 - `/dev-workflow:review [PR number | branch | path | patch file] (default: this branch and uncommitted changes)`: Reviews a change with a team instead of a single pass. Correctness, security and architecture reviewers run in parallel, then an adversarial reviewer tries to refute every finding and looks for what they all missed. Only verified findings reach the user, most severe first. Read-only: it never edits or posts anything.
-- `/dev-workflow:slice <issue number | slice description>`: Takes one slice of work from branch to pull request, tests first. Claude writes only the tests and stops for the author's approval, then captures the red run. An implementer writes the least code without touching the approved tests, a QA agent verifies, and /review checks the branch. The PR carries red and green as evidence.
+- `/dev-workflow:slice <issue number | slice description>`: Takes one slice of work from branch to pull request, tests first. Claude writes only the tests and stops for the author's approval (unless the author turned on automatic mode), then captures the red run. An implementer writes the least code without touching the approved tests, a QA agent verifies, and /review checks the branch. The PR carries red and green as evidence.
 
 Agents (skills start them):
 
