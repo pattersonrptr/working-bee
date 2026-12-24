@@ -36,8 +36,8 @@ abrir o repositório ou `--scope local` para ativar ali só para você. As regra
 arquivos congelados, o que ler primeiro) ficam em `.claude/working-bee.json`; veja o
 [README do core](plugins/core/README.md).
 
-**Situação:** versão 0.x, usada pelo autor em projetos reais. As fases 0 a 5 do [roadmap](docs/roadmap.md) estão
-prontas; a fase 6 (qualidade e lançamento) está em andamento.
+**Situação:** versão 0.x, usada pelo autor em projetos reais. As fases 0 a 6 do [roadmap](docs/roadmap.md) estão
+prontas; a fase 7 é opcional.
 
 ## Plugins
 

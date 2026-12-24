@@ -34,8 +34,8 @@ From a shell, use `claude plugin install core@working-bee`, with `--scope projec
 opens the repository or `--scope local` for just you there. Per-project rules (protected branches, frozen files,
 files to read first) go in `.claude/working-bee.json`; see the [core README](plugins/core/README.md).
 
-**Status:** version 0.x, used by the author in real projects. Phases 0 to 5 of the [roadmap](docs/roadmap.md) are done;
-phase 6 (quality and launch) is in progress.
+**Status:** version 0.x, used by the author in real projects. Phases 0 to 6 of the [roadmap](docs/roadmap.md) are done;
+phase 7 is optional.
 
 ## Plugins
 
