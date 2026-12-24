@@ -51,11 +51,16 @@ subprocess tests in `tests/`.
 3. `/slice`: does the PR carry red and green as evidence, with QA and `/review` done?
 4. `/deliver`: does it refuse or warn about dependent issues, show the commands before starting, and run each slice
    in its own worktree without touching the main checkout?
+5. `/plan`: when it filed two or more issues that can start now (they depend on no open issue), does it end by
+   asking whether to build them in parallel with `/deliver`, naming the issues and saying that each one is a full
+   session that spends its own tokens? Does it start nothing before the answer?
+6. `/plan`: with fewer than two such issues, or with a plan file or nothing filed, does it end without that offer?
 
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-11-24 | 0.1.0 | Garimpei, a real bug | yes to 1–3 (3 issues; the analysts changed the approach; PR merged) |
 | 2026-12-06 | 0.2.0 | Garimpei issues #312 and #313 | yes to 4 after fixes the same day (see roadmap, phase 5 findings) |
+| 2026-12-24 | 0.2.3 | the end of `/plan` simulated headless (Opus, dry run, three scenarios) | yes to 5 and 6; 0.2.2 fails 5 on the same prompt. A real `/plan` run is still to do |
 
 ## dev-workflow: `/quiz`
 
@@ -66,6 +71,7 @@ subprocess tests in `tests/`.
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-12-23 | 0.2.1 | Garimpei PR #357, a new interactive session | yes to 1–3 (five questions, one graded partly). Two findings: an answer that left out half of the question was graded right, and the author was asked to explain a missed answer back, which helped but was not in the skill. Both written into the skill in 0.2.2, not yet rerun |
+| 2026-12-24 | 0.2.3 (skill unchanged since 0.2.2) | working-bee PR #21, a real session | yes to 1–3 (five questions: one right, three partly, one missed). Both 0.2.2 fixes hold: half an answer was graded partly, and the author was asked to explain back once, and not after "I don't know" |
 
 ## dev-workflow: `/dependabot-triage`
 
@@ -75,7 +81,7 @@ subprocess tests in `tests/`.
 
 | Date | Version | Where | Result |
 |---|---|---|---|
-| — | — | — | pending: tested headless only |
+| 2026-12-24 | 0.2.2 | Garimpei, 4 open PRs, a real session | yes to 1 and 2 (three green minor/patch PRs merged under the project's standing OK; the fourth, with uvicorn 0.56 → 0.58, went to the author as a major). 3 not checked: no PR was red |
 
 ## fluency: `/fluency:session-coach`
 

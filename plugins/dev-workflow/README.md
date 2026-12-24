@@ -62,6 +62,8 @@ Plans before any code is written. Nothing is filed until you approve.
    questions in one round.
 4. The slices become **GitHub issues**, each with a branch name and its dependencies, or a `docs/plan/` file, or
    nothing.
+5. When two or more of those issues can start now, it asks whether to build them in parallel with
+   `/dev-workflow:deliver`. It never starts them on its own.
 
 Use the full names `/dev-workflow:review` and `/dev-workflow:plan`: Claude Code has built-in commands called
 `/review` and `/plan`.

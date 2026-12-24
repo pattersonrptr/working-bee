@@ -121,7 +121,7 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 | 3. bootstrap + hats | ✅ 2026-11-24, validated by the author: `privacy` in two private projects (0.1.0, then 0.2.0 asks instead of blocking); `/bootstrap` on an empty repository and on one with `CLAUDE.md` but no `AGENTS.md` (rules migrated, none lost). Merged in PR #2 |
 | 4. dev-workflow | ✅ 2026-11-24, validated in Garimpei: a real bug went `/dev-workflow:plan` (3 issues; the analysts changed the approach) → `/dev-workflow:slice` (tests approved, implementer, QA, review, Postgres check) → PR, green CI, merged by the author. The project's own architecture reviewer still caught a point the plugin's missed; lessons went back into the agents. `/quiz` and `/dependabot-triage` were tested headless only |
 | 5. Orchestration | ✅ 2026-12-06: `/deliver` validated in Garimpei (issues #312 and #313 built in parallel, PRs #314 and #315 merged; the second branch took the first's merge and resolved the conflict). Agent-team experiment done: not adopted (findings below) |
-| 6. Quality and launch | ✅ 2026-12-24: steps 1–4 done 2026-12-09: ADR 0008; evals (`/review` ties a plain review on Opus 5.5, `/core:audit-settings` +19 points, `/memory:learn` 1.00 vs 0.87, `/memory:gotcha` 1.00 vs 0.71); token cost in the README; tags and releases for the six plugins. `docs/manual-checks.md` holds the rest. `/core:help` (core 0.2.0, 0.2.1); a stranger installed `core` from GitHub with the 2 commands. 2026-12-20: `fluency` 0.1.1 and `/memory:session-handoff` (memory 0.2.0). 2026-12-22: launch README with mascot and GIFs, `README.pt-BR.md`, social preview, CONTRIBUTING. 2026-12-24: [launch post](https://medium.com/@pattersonjunior/why-i-built-my-own-claude-code-plugins-and-maybe-you-should-too-588b9dea11a1) |
+| 6. Quality and launch | ✅ 2026-12-24: steps 1–4 done 2026-12-09: ADR 0008; evals (`/review` ties a plain review on Opus 5.5, `/core:audit-settings` +19 points, `/memory:learn` 1.00 vs 0.87, `/memory:gotcha` 1.00 vs 0.71); token cost in the README; tags and releases for the six plugins. `docs/manual-checks.md` holds the rest. `/core:help` (core 0.2.0, 0.2.1); a stranger installed `core` from GitHub with the 2 commands. 2026-12-20: `fluency` 0.1.1 and `/memory:session-handoff` (memory 0.2.0). 2026-12-22: launch README with mascot and GIFs, `README.pt-BR.md`, social preview, CONTRIBUTING. 2026-12-24: [launch post](https://medium.com/p/588b9dea11a1) |
 | 7. Optional | — |
 
 ### Phase 5: findings from the real test (2026-12-06, fixed in `/deliver` the same day)
@@ -197,9 +197,9 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
   the default. It should still stop for what matters, such as urgent or risky cases; which ones is open.
 - **Plugins for other languages** (requested 2026-12-24, pending, to be planned): only Python has its own plugin
   (`python-backend`). The author wants to add others; which ones and when is open.
-- **`/dev-workflow:plan` offers `/deliver`** (requested 2026-12-24, pending, after the launch post): when a plan ends
-  with two or more independent issues, ask whether to build them in parallel. Ask, never start on its own: the
-  author may forget the skill exists, and several sessions cost more tokens.
+- ~~`/dev-workflow:plan` offers `/deliver`~~ **done** (2026-12-24, dev-workflow 0.2.3): when two or more filed issues
+  can start now, `/plan` asks whether to build them in parallel, names the token cost, and starts nothing before a
+  yes.
 - **Bee-themed plugin names** (such as `hive` for orchestration): leaning towards functional names, with the theme
   only in the README and the logo.
 - **`voice`:** is a Windows-only skill worth publishing? Postponed on 2026-11-24, still open.
