@@ -675,6 +675,115 @@ def test_unexpected_errors_fail_open_unless_debugging(project, debug, fails):
     assert proc.stdout == ""
 
 
+# --- found in review, after the tests above were frozen
+
+
+def test_text_outside_ascii_is_read_as_utf8(project, fake):
+    # Windows gives a hook's stdin the encoding of the machine, and Claude Code sends UTF-8
+    code = (
+        "import io, runpy, sys\n"
+        "sys.stdin = io.TextIOWrapper(sys.stdin.buffer, encoding='cp1252')\n"
+        f"sys.exit(runpy.run_path({str(HOOK)!r})['main']())\n"
+    )
+    target = write(project / "João" / "main.rs", MESSY)
+    tool_input = {"file_path": str(target), "new_string": "\u201cquoted\u201d"}
+    proc = subprocess.run(
+        [sys.executable, "-I", "-c", code],
+        input=json.dumps({"session_id": "test", "tool_input": tool_input}, ensure_ascii=False).encode(),
+        capture_output=True,
+        env={**clean_env(project), "PATH": str(fake)},
+        timeout=30,
+    )
+    assert (proc.returncode, proc.stdout) == (0, b""), proc.stderr
+    assert target.read_bytes() == CLEAN
+
+
+@pytest.mark.parametrize("ending", [b"\n", b"\r\n"])
+def test_byte_order_mark_is_kept(project, real, ending):
+    # rustfmt drops it on stdin, but leaves a formatted file with one alone
+    bom = b"\xef\xbb\xbf"
+    clean = bom + b"mod child;" + ending + b"fn main() {}" + ending
+    formatted = write(project / "src" / "main.rs", clean)
+    assert output(edit(project, formatted, real)) == {}
+    assert untouched(formatted, clean)
+    messy = write(project / "src" / "lib.rs", clean.replace(b"fn main()", b"fn  main( )"))
+    assert output(edit(project, messy, real)) == {}
+    assert messy.read_bytes() == clean
+
+
+def test_a_huge_toolchain_file_is_not_read(project, fake, tmp_path):
+    write(project / "rust-toolchain", "#" * 1_000_000 + "\nstable\n")
+    first, second = edit_two(project, fake, tmp_path)
+    assert "rust-toolchain" in note(first)
+    assert second == {}
+    assert calls(fake) == []
+
+
+@pytest.mark.skipif(not hasattr(os, "mkfifo"), reason="no named pipes on this system")
+@pytest.mark.parametrize("name", ["rust-toolchain.toml", "Cargo.toml"])
+def test_a_pipe_is_not_read(project, fake, name):
+    # reading one, or a link to /dev/zero, would never end
+    write(project / "app" / "Cargo.toml", PACKAGE + "edition.workspace = true\n")
+    (project / name).unlink(missing_ok=True)
+    os.mkfifo(project / name)
+    target = write(project / "app" / "src" / "main.rs", MESSY)
+    assert name in note(output(edit(project, target, fake)))
+    assert calls(fake) == []
+
+
+@pytest.mark.parametrize(
+    ("parent", "child"),
+    [
+        ("src/main.rs", "src/tables.rs"),
+        ("src/lib.rs", "src/tables/mod.rs"),
+        ("src/net/mod.rs", "src/net/tables.rs"),
+        ("src/net.rs", "src/net/tables.rs"),
+    ],
+)
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "#[rustfmt::skip]\nmod tables;\n",
+        "#[rustfmt::skip]\n#[allow(dead_code)]\npub(crate) mod tables;\n",
+        "#[cfg_attr(rustfmt, rustfmt_skip)] pub mod tables;\n",
+    ],
+    ids=["plain", "with-another", "old-style"],
+)
+def test_a_module_the_parent_skips_is_not_formatted(project, fake, parent, child, declaration):
+    # cargo fmt leaves it alone, and the attribute cannot be inside the file on stable Rust
+    write(project / parent, declaration)
+    target = write(project / child, MESSY)
+    assert output(edit(project, target, fake)) == {}
+    assert untouched(target, MESSY)
+    write(target, BROKEN)
+    assert output(edit(project, target, fake))["decision"] == "block"
+
+
+@pytest.mark.parametrize(
+    "declaration",
+    [
+        "mod tables;\n",
+        "#[rustfmt::skip]\nmod other;\nmod tables;\n",
+        "#[rustfmt::skip]\nfn f() {}\nmod tables;\n",
+    ],
+)
+def test_a_module_the_parent_does_not_skip_is_formatted(project, fake, declaration):
+    write(project / "src" / "main.rs", declaration)
+    target = write(project / "src" / "tables.rs", MESSY)
+    assert output(edit(project, target, fake)) == {}
+    assert target.read_bytes() == CLEAN
+
+
+def test_real_fragment_for_include_comes_with_a_hint(project, real):
+    # valid for include!("data.rs"), but not a module: only Claude can tell
+    source = b"[1, 2, 3]\n"
+    target = write(project / "src" / "data.rs", source)
+    assert "include!" in output(edit(project, target, real))["reason"]
+    assert untouched(target, source)
+    broken = write(project / "src" / "main.rs", BROKEN)
+    assert "include!" not in output(edit(project, broken, real))["reason"]
+
+
 # --- the plugin and its skill
 
 
