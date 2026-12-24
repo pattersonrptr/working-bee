@@ -1,6 +1,6 @@
 ---
 name: deliver
-description: Builds several independent slices at the same time. It checks that the issues do not depend on each other, then starts one background Claude Code session per issue, each running /dev-workflow:slice in its own worktree, and reports their state and pull requests. The author approves each slice's tests in its session. Use when the user wants to work on several issues in parallel, says "deliver #41 and #42", or runs /deliver.
+description: Builds several independent slices at the same time. It checks that the issues do not depend on each other, then starts one background Claude Code session per issue, each running /dev-workflow:slice in its own worktree, and reports their state and pull requests. The author approves each slice's tests in its session (unless the project turned on /slice's automatic mode). Use when the user wants to work on several issues in parallel, says "deliver #41 and #42", or runs /deliver.
 argument-hint: "<issue> <issue> ... | status"
 allowed-tools: Read, Grep, Glob, Bash(git status:*), Bash(git remote:*), Bash(git rev-parse:*), Bash(git fetch:*), Bash(gh issue view:*), Bash(gh pr list:*), Bash(claude agents --json:*)
 ---
@@ -42,9 +42,9 @@ Then ask for the OK. More than three to start means asking which three first. Ru
 `-w` is required: without it, a background session works in the main checkout until its first file edit, so
 `/slice`'s `git switch` would move the author's checkout. Each session runs in its own worktree and stops for the
 author to approve the tests and before any push; questions about the slice may stop it too. If the project's
-`AGENTS.md` turns on `/slice`'s automatic mode, say so before asking for the OK, because the sessions will follow
-it. "Automatic" said in this conversation does not reach them. Never pass a
-permission mode or `--dangerously-skip-permissions`.
+`AGENTS.md` or `CLAUDE.md` turns on `/slice`'s automatic mode, say so before asking for the OK, because the
+sessions will follow it. "Automatic" said in this conversation does not reach them. Never pass a permission mode or
+`--dangerously-skip-permissions`.
 
 Report each printed session id and end with: "Open one terminal tab with `claude agents`: it lists every
 session, Enter opens one to answer it, `←` goes back. This session's job is done; you can close it."
