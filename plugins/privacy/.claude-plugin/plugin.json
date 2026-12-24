@@ -1,7 +1,7 @@
 {
   "name": "privacy",
-  "version": "0.2.0",
-  "description": "Asks before sensitive terms (people, teams, clients, internal codenames) or personal data (e-mails, phones, CPF, CNPJ, CEP, addresses, internal hosts, private IPs) leave through files, commits, pushes or published text. Only you can approve. The term lists stay outside the repository; /privacy:terms adds and suggests terms.",
+  "version": "0.3.0",
+  "description": "Asks before sensitive terms (people, teams, clients, internal codenames) or personal data (e-mails, phones, CPF, CNPJ, CEP, addresses, internal hosts, private IPs) or access keys leave through files, commits, pushes or published text. Only you can approve. The term lists stay outside the repository; /privacy:terms adds and suggests terms.",
   "author": {
     "name": "Patterson Silva",
     "url": "https://github.com/pattersonrptr"
@@ -21,7 +21,7 @@
     "detectors": {
       "type": "boolean",
       "title": "Detect personal data with no list",
-      "description": "E-mails, phones, CPF, CNPJ, CEP, addresses, internal hosts and private IPs. A project can allow some in .claude/working-bee.json.",
+      "description": "E-mails, phones, CPF, CNPJ, CEP, addresses, internal hosts, private IPs and access keys. A project can allow some in .claude/working-bee.json.",
       "default": true
     }
   }

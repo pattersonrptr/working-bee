@@ -1,8 +1,8 @@
 # privacy
 
 Asks before sensitive terms (people, teams, clients, internal codenames) or personal data (e-mails, phones, CPF,
-CNPJ, CEP, addresses, internal hosts, private IPs) leave through what Claude writes, commits, pushes or publishes.
-Only you can approve. The term lists never enter the repository.
+CNPJ, CEP, addresses, internal hosts, private IPs) or access keys leave through what Claude writes, commits, pushes
+or publishes. Only you can approve. The term lists never enter the repository.
 
 The idea: a public fact is not a secret (your employer is on your resume). What matters is that nothing leaves
 without your OK. Why it asks instead of blocking: [ADR 0005](../../docs/decisions/0005-privacy-asks-and-detects.md).
@@ -27,6 +27,7 @@ It depends on `core`, which is installed with it. It works with no setup: the de
 | `address` | `Rua`, `Avenida`, `Travessa`... + a proper name + a number; `Condomínio`, `Residencial`, `Edifício` + a name |
 | `host` | internal names: `*.local`, `*.internal`, `*.corp`, `*.intranet`, `*.lan` (not files such as `.env.local`) |
 | `ip` | private addresses: `10.x`, `172.16-31.x`, `192.168.x` |
+| `secret` | access keys by their known prefix: GitHub, Anthropic, OpenAI, AWS, Slack, Google; private key headers. Not placeholders such as `ghp_xxxx` |
 
 ## Where it looks
 
@@ -77,6 +78,8 @@ turns all detectors off for you, everywhere.
 ## Limits
 
 - Claude still sees what it wrote. The guard controls what leaves, not the conversation.
+- `secret` knows only keys with a recognizable prefix. It does not find a password you made up, or keys of other
+  services. A key that was already pushed must be revoked: removing it from the file is not enough.
 - Names in prose that no list knows are not found. `/privacy:terms suggest` helps build the list.
 - `git push` checks the current branch's unpushed commits, not other refs named in the command.
 - Writes by programs Claude runs surface at `git commit`, not when they happen.

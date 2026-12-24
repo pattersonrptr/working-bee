@@ -30,7 +30,8 @@ scope is unclear, ask in one line. Confirm with the CLI's masked output.
 2. Pick candidates in the categories the user cares about: people (colleagues, managers, family), team names,
    internal codenames and systems, non-public clients or partners, internal domains and servers, street or
    building names. Skip public facts the user is fine sharing (an employer's or a product's public name) and
-   anything a detector already catches (e-mails, phones, CPF, CEP, private IPs, `.local`/`.corp` hosts).
+   anything a detector already catches (e-mails, phones, CPF, CEP, private IPs, access keys,
+   `.local`/`.corp` hosts).
 3. Drop the ones `check` says are covered.
 4. Ask once, multi-select, with the scope (personal or this repository) for each; add only what the user picks.
    Never add a guess the user did not choose.
@@ -43,5 +44,5 @@ Run `count` and report the two numbers.
 
 A repository that should publish some of it (a resume with your own e-mail and phone) allows it in
 `.claude/working-bee.json`: `{"privacy": {"allow": ["email", "phone"], "allow_terms": ["<your name>"]}}`.
-Detector names: `email`, `phone`, `cpf`, `cnpj`, `cep`, `address`, `host`, `ip`. Editing that file asks the
-user; propose it, never apply it silently.
+Detector names: `email`, `phone`, `cpf`, `cnpj`, `cep`, `address`, `host`, `ip`, `secret`. Editing that file
+asks the user; propose it, never apply it silently.

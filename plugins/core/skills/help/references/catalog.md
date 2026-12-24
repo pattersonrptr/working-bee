@@ -48,7 +48,7 @@ Runs on its own (hooks):
 
 - `ruff_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Ruff fixes and formats the Python file just changed.
 
-## privacy 0.2.0
+## privacy 0.3.0
 
 Asks before sensitive terms or personal data (e-mails, phones, CPF, addresses, internal hosts) leave through files, commits, pushes or published text.
 

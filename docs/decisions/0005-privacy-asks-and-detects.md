@@ -48,3 +48,14 @@ lists as recognizers). None of them checks commits and pushes from the agent's s
   anyway.
 - Still out of reach: names in prose that no list knows, other ways out (e-mail, chat, the clipboard), and
   writes by programs Claude runs, which surface only at `git commit`.
+
+## Update 2026-12-24: access keys
+
+A term list nobody fills protects nothing, and the author does not want to keep one. A probe with no list showed that
+the detectors caught an e-mail but not a GitHub token written in an ordinary file. The `secret` detector finds keys by
+the prefix their service gives them, and private key headers. Like the others, it asks, and a project can allow it.
+Placeholders and the example key in the AWS docs do not count. Measured on 13 repositories (1,750 tracked text files):
+no match, so no false positive.
+
+GitHub's own push protection stays the second layer, on public repositories, because it also covers commits made
+outside Claude. Passwords with no recognizable shape are still out of reach.
