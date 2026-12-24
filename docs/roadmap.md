@@ -197,6 +197,9 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
   the default. It should still stop for what matters, such as urgent or risky cases; which ones is open.
 - **Plugins for other languages** (requested 2026-12-24, pending, to be planned): only Python has its own plugin
   (`python-backend`). The author wants to add others; which ones and when is open.
+- **`/dev-workflow:plan` offers `/deliver`** (requested 2026-12-24, pending, after the launch post): when a plan ends
+  with two or more independent issues, ask whether to build them in parallel. Ask, never start on its own: the
+  author may forget the skill exists, and several sessions cost more tokens.
 - **Bee-themed plugin names** (such as `hive` for orchestration): leaning towards functional names, with the theme
   only in the README and the logo.
 - **`voice`:** is a Windows-only skill worth publishing? Postponed on 2026-11-24, still open.
