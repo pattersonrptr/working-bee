@@ -72,7 +72,7 @@ Skills (you start them):
 
 - `/bootstrap:bootstrap [hats to switch on, e.g. python-backend privacy]`: Prepares a repository for Claude Code with working-bee in one pass. It looks at the stack, asks which hats (plugins) to switch on, then writes or merges .claude/settings.json (marketplace, plugins, safe permissions), .claude/working-bee.json, AGENTS.md and CLAUDE.md (through /memory:agents-md), docs/gotchas.md, a PR template, .gitignore entries and an optional privacy pre-commit.
 
-## dev-workflow 0.2.2
+## dev-workflow 0.2.3
 
 A team for one: /plan turns a goal into tests-first slices and issues, /slice takes one to a PR, /review runs specialist reviewers with an adversarial pass, /deliver runs slices in parallel background sessions.
 

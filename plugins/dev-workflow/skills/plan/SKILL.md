@@ -50,3 +50,12 @@ recommendation, plus **where to file it**:
 
 Report what was filed: number, title and branch name. Then name the next step: start slice 1 on its branch.
 Creating branches and writing code are not part of `/plan`.
+
+## 6. Offer to build in parallel
+
+Only when issues were filed and two or more of them can start now, because they depend on no open issue. End the
+report with one question: build those in parallel with `/dev-workflow:deliver`, or one at a time? Name the issues,
+and say that each one runs as a full session that spends its own tokens. In every other case, do not mention it.
+
+Start nothing before the answer. On a yes, run `/dev-workflow:deliver <those issues>`: it shows its commands and
+asks for its own OK before any session starts.
