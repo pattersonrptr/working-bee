@@ -26,6 +26,18 @@ ADDRESS = "Rua das " + "Flores, 123"
 BUILDING = "Condomínio " + "Jardim Azul"
 HOST = "build01.acme" + ".corp"
 IP = "10.20" + ".30.40"
+BODY = "a1B2c3D4e5" + "F6g7H8i9J0" + "k1L2m3N4o5" + "P6q7R8"  # 36 characters, made up
+KEYS = {
+    "github": "ghp" + "_" + BODY,
+    "github fine-grained": "github" + "_pat_" + BODY,
+    "anthropic": "sk" + "-ant-api03-" + BODY,
+    "openai": "sk" + "-" + BODY,
+    "openai project": "sk" + "-proj-" + BODY,
+    "aws": "AKIA" + "Z7Q2M9X4B1C8V5N3",
+    "slack": "xoxb" + "-1234567890-" + BODY,
+    "google": "AIza" + BODY[:35],
+    "private key": "-----BEGIN RSA PRIVATE" + " KEY-----",
+}
 
 
 def hook(project: Path, event: dict, **options: str):
@@ -189,6 +201,44 @@ def test_personal_data_asks(project, text, label):
 )
 def test_ordinary_text_passes(project, text):
     assert write(project, "notes.md", text).allowed, text
+
+
+@pytest.mark.parametrize("key", KEYS.values(), ids=KEYS.keys())
+def test_access_key_asks_without_echoing_it(project, key):
+    result = write(project, "config.md", f"settings\nvalue = '{key}'\n")
+    assert result.asked
+    assert "an access key or token in config.md:2" in reason(result)
+    assert key not in result.stdout
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "ghp" + "_" + "x" * 36,  # placeholder
+        "AKIA" + "IOSFODNN7EXAMPLE",  # the example key in the AWS docs
+        "ghp" + "_[A-Za-z0-9]{36}",  # a pattern, not a key
+        "task-" + "0123456789abcdef" * 2,  # "sk-" inside another word
+        "sk-learn and sk-ant are names",
+        "commit " + "0123456789abcdef" * 2 + "01234567",
+        "-----BEGIN PUBLIC" + " KEY-----",
+        "token = os.environ['GITHUB_TOKEN']",
+    ],
+)
+def test_text_that_only_looks_like_a_key_passes(project, text):
+    assert write(project, "notes.md", f"{text}\n").allowed
+
+
+def test_access_key_asks_at_commit_push_and_publish(project):
+    stage(project, "config.md", f"value = '{KEYS['github']}'\n")
+    assert shell(project, "git commit -m 'add config'").asked
+    git(project, "commit", "-q", "-m", "add config")
+    assert shell(project, "git push").asked
+    assert shell(project, f"gh issue comment 1 --body 'use {KEYS['aws']}'").asked
+
+
+def test_project_can_allow_access_keys(project):
+    allow(project, {"allow": ["secret"]})
+    assert write(project, "fixtures.md", KEYS["github"]).allowed
 
 
 def test_project_can_allow_detectors_and_terms(project):
