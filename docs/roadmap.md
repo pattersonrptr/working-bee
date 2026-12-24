@@ -192,6 +192,9 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 - **A help command** (requested 2026-12-08, build at the end of phase 6): a way for the author, or anyone who added
   the marketplace, to see what each plugin does, including the hooks that act silently, without reading the
   code. Ideas in the session notes; decide the shape before building.
+- **Automatic mode for `/dev-workflow:slice`** (requested 2026-12-24, pending, to be planned): the two approval
+  stops get in the way when Claude Code runs in auto mode. Make them configurable, opt-in, with today's behavior as
+  the default. It should still stop for what matters, such as urgent or risky cases; which ones is open.
 - **Bee-themed plugin names** (such as `hive` for orchestration): leaning towards functional names, with the theme
   only in the README and the logo.
 - **`voice`:** is a Windows-only skill worth publishing? Postponed on 2026-11-24, still open.
