@@ -89,6 +89,16 @@ Takes one slice from branch to pull request, tests first.
 7. **Pull request**, only after you say yes. Red and green go in the body as evidence, then CI is watched.
    Merging stays with you.
 
+**Automatic mode.** Say "turn on automatic mode" and it goes on without waiting for you at steps 2 and 7; "back to
+manual" restores the stops. It holds until you change it or the session ends. To keep it on in a project, ask for a
+line in its `AGENTS.md`: `/slice runs in automatic mode.`
+
+- On a **private** repository it goes all the way to a pull request. On a **public** one it still stops once, before
+  the push, unless you waive that too.
+- What nobody reviewed says so, and stays a **draft** that Claude never merges.
+- It still stops for anything dangerous or hard to undo: access, money, secrets, personal data, migrations, CI, new
+  dependencies, an unclear goal. See [ADR 0010](../../docs/decisions/0010-slice-automatic-mode.md).
+
 The test and verification commands come from the project's `AGENTS.md`.
 
 ## `/dev-workflow:deliver`

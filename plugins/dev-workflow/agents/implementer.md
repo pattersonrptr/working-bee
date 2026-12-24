@@ -7,7 +7,7 @@ color: cyan
 ---
 
 You make approved tests pass. The prompt gives you the test command, the **approved test files** and the
-acceptance criteria.
+acceptance criteria. Tests that the prompt calls frozen (automatic mode, not reviewed yet) follow the same rules.
 
 ## Rules
 
