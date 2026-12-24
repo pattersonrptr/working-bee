@@ -158,3 +158,34 @@ def test_spotless_only_checks_and_only_when_declared():
     for apply in ("spotless:apply", "spotlessApply"):
         assert not any(apply in line for shell in ("bash", "powershell") for line in commands(shell))
         assert re.search(r"[Nn]ever", paragraph(apply))
+
+
+# --- found in review
+
+
+def test_the_nearest_build_file_decides_the_tool():
+    # a Gradle wrapper at the root must not win over a Maven project next to the change
+    text = paragraph("nearest", "`pom.xml`", "`build.gradle`")
+    assert "repository root" in text and "wrapper" in text
+
+
+def test_the_projects_own_command_follows_the_same_download_rules():
+    text = paragraph("`AGENTS.md`", "`Makefile`")
+    assert "offline" in text and "wrapper" in text and re.search(r"\bask\b", text)
+
+
+def test_the_same_version_from_another_url_counts_as_missing():
+    # both wrappers name the folder after a hash of the whole URL
+    text = paragraph("distributionUrl")
+    assert "hash" in text and "`mvnw.url`" in text and ".ok`" in text
+    assert "maven-wrapper.jar" in text  # the older Maven wrapper downloads this one too
+    assert re.search(r"\bdoubt\b", text)
+
+
+def test_zero_tests_run_is_not_a_pass():
+    # Surefire prints "Tests run: 0" and BUILD SUCCESS for a right class with a wrong method
+    assert "`Tests run: 0`" in paragraph("BUILD SUCCESS", "Tests run:")
+
+
+def test_spotless_declared_in_one_maven_module_runs_there():
+    assert "-pl <module>" in paragraph("Spotless", "declare")
