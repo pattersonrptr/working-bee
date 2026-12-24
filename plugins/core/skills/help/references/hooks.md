@@ -119,7 +119,7 @@ Asks before sensitive terms or personal data leave through files, commits, pushe
 
 What counts as sensitive: the term lists and the detectors in ``_privacy.py``
 (names the user listed; e-mails, phones, CPF, CNPJ, CEP, addresses, internal
-hosts and private IPs found with no list).
+hosts, private IPs and access keys found with no list).
 
 The guard **asks** instead of blocking: the permission prompt shows what was
 found (masked), and only the user can approve it. "The secret is not the name,

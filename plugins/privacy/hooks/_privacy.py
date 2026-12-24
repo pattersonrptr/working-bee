@@ -163,6 +163,13 @@ PRIVATE_IP = re.compile(
     r"(?<![\d.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\d.]|\.\d)"
 )
 
+SECRET = re.compile(  # the prefixes that GitHub, Anthropic, OpenAI, AWS, Slack and Google give their keys
+    r"(?<![A-Za-z0-9_-])(?:gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}"
+    r"|sk-(?:ant|proj|svcacct|admin)-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{32,}"
+    r"|(?:AKIA|ASIA)[0-9A-Z]{16}(?![0-9A-Z])|xox[abposr]-[A-Za-z0-9-]{10,}|AIza[A-Za-z0-9_-]{35})"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+)
+
 
 def _all(pattern: re.Pattern[str], text: str) -> list[str]:
     return [m.group(m.lastindex or 0) for m in pattern.finditer(text)]
@@ -176,6 +183,11 @@ def find_email(text: str) -> list[str]:
     ]
 
 
+def find_secret(text: str) -> list[str]:
+    """Access keys, minus the AWS docs' example and placeholders such as ghp_xxxx (almost no distinct characters)."""
+    return [v for v in _all(SECRET, text) if not v.endswith("EXAMPLE") and len(set(v[-16:])) > 4]
+
+
 DETECTORS: dict[str, tuple[str, Callable[[str], list[str]]]] = {
     "email": ("an e-mail address", find_email),
     "phone": ("a phone number", lambda t: _all(PHONE, t)),
@@ -185,6 +197,7 @@ DETECTORS: dict[str, tuple[str, Callable[[str], list[str]]]] = {
     "address": ("a street or building address", lambda t: _all(ADDRESS, t)),
     "host": ("an internal host name", lambda t: _all(HOST, t)),
     "ip": ("a private IP address", lambda t: _all(PRIVATE_IP, t)),
+    "secret": ("an access key or token", find_secret),
 }
 
 
