@@ -48,6 +48,16 @@ Runs on its own (hooks):
 
 - `ruff_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Ruff fixes and formats the Python file just changed.
 
+## java 0.1.0
+
+The Java hat: /java:test runs the narrow test, the whole suite and the project's Spotless check with its own Maven or Gradle, offline first, and asks before anything is downloaded.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/java:test [test class, Class#method or module; empty for the tests related to the change]`: Runs the Java tests with the project's own Maven or Gradle (the wrapper first), the narrowest relevant test first, then the whole suite, then the Spotless check if the project has one, offline unless the user agrees to a download, and reports failures briefly with their cause.
+
 ## privacy 0.3.0
 
 Asks before sensitive terms or personal data (e-mails, phones, CPF, addresses, internal hosts) leave through files, commits, pushes or published text.

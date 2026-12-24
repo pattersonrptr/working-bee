@@ -161,6 +161,19 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **On a private repository, macOS runners use minutes 10x and Windows 2x.** The full matrix costs about 15 billed
   minutes per run; drop macOS from pull requests if the free quota gets tight.
 
+## Java
+
+- **`-o` and `--offline` do not stop a wrapper from downloading the build tool** (verified 2026-12-24, Maven Wrapper
+  3.3.4, Gradle 9.9.4). They reach Maven or Gradle only after `mvnw` or `gradlew` has fetched it. `/java:test` looks
+  under `~/.m2/wrapper/dists` or `~/.gradle/wrapper/dists` first. The folder there is named after a hash of the whole
+  URL, so the same version from another URL is downloaded again. The older Maven wrapper (`distributionType=bin`) also
+  downloads its own jar. `--offline` does stop Gradle's JDK download.
+- **A wrong test name can end in `BUILD SUCCESS`** (verified 2026-12-24, Surefire 2.22.2 and 3.6.1). A narrow run
+  with `-am` needs `-Dsurefire.failIfNoSpecifiedTests=false`, and that also hides a name that matches nothing. Look
+  for a count above 0: a right class with a wrong method prints `Tests run: 0`.
+- **PowerShell splits an unquoted `-Da.b=c` at the dot** (verified 2026-12-24, PowerShell 7.4.2 on Linux): Maven gets
+  `-Da` and `.b=c`. Put single quotes around it.
+
 ## Windows and git
 
 - **A CRLF in a shell script breaks bash** (`$'\r': command not found`). This machine has `core.autocrlf=true`;

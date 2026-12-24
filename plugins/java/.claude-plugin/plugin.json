@@ -1,0 +1,14 @@
+{
+  "name": "java",
+  "version": "0.1.0",
+  "description": "The Java hat: /java:test runs the narrow test, the whole suite and the project's Spotless check with its own Maven or Gradle, offline first, and asks before anything is downloaded.",
+  "author": {
+    "name": "Patterson Silva",
+    "url": "https://github.com/pattersonrptr"
+  },
+  "homepage": "https://github.com/pattersonrptr/working-bee",
+  "repository": "https://github.com/pattersonrptr/working-bee",
+  "license": "MIT",
+  "keywords": ["java", "maven", "gradle", "junit", "spotless", "testing"],
+  "dependencies": ["core"]
+}
