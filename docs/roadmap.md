@@ -1,7 +1,7 @@
 # Roadmap
 
-> **working bee** (Australian and British English) is a mutirão: people who get together to do, for free, a job
-> nobody would finish alone. Here the neighbours are agents, and the barn is your project.
+> Bees work hard and help each other. These plugins do the same: one plans, another one blocks, another one
+> remembers. Together they make a toolkit.
 
 Living document. Status on 2026-12-22: **phases 0 to 5 done**; phase 6 in progress. The repository is public.
 
@@ -55,7 +55,7 @@ working-bee/
 │   ├── memory/          # learn-from-mistakes, gotchas, agents-md
 │   ├── bootstrap/       # /bootstrap: prepares a new repository
 │   ├── dev-workflow/    # subagents + /plan /slice /review /deliver
-│   ├── python-backend/  # Python hat (ruff, pytest, Django/FastAPI)
+│   ├── python-backend/  # Python hat (ruff, pytest)
 │   ├── privacy/         # personal data out of commits and context
 │   ├── fluency/         # /session-coach: how the session used AI, by the 4Ds
 │   ├── scraping/        # (phase 7) ethical collection
@@ -182,8 +182,9 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
   disables the guard. The `run.sh` launcher probes for and caches a real Python.
 - ~~Per-project rules~~ **solved** (ADR 0003): `userConfig` is user-level, so project rules live in
   `.claude/working-bee.json`.
-- **Proposal for core 0.2.0 (`ask_commands`):** ask before project commands (deploys, production CLIs) via
-  `.claude/working-bee.json`. Today this is done with `permissions.ask` in settings.
+- ~~Proposal for core 0.2.0 (`ask_commands`)~~ **dropped** (2026-12-23): asking before project commands (deploys,
+  production CLIs) through `.claude/working-bee.json` would repeat what `permissions.ask` in
+  `.claude/settings.json` already does. Reopen it if a real case does not fit there.
 - **Stop hook that suggests `/learn`:** not done (YAGNI). The skill already triggers on its own from its
   `description` after a correction.
 - **Command audit log (PostToolUse) postponed:** a command log could keep secrets typed into commands. Revisit with
