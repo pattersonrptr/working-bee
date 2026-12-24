@@ -872,6 +872,42 @@ def test_eslintrc_syntax_errors_in_javascript_and_other_errors_still_go_back(pro
     assert "no-undef" in edit(put(project / "a.ts"))["reason"]
 
 
+@needs_node
+@pytest.mark.parametrize(
+    ("parser", "blocks"), [("/x/node_modules/@typescript-eslint/parser/index.js", True), (None, False)]
+)
+def test_eslintrc_syntax_errors_go_back_when_there_is_a_typescript_parser(project, edit, parser, blocks):
+    report = eslint_json([message(3, None, "Parsing error: ',' expected.")])
+    config = json.dumps({"parser": parser, "rules": {}}, indent=2)  # what eslint --print-config prints
+    script = install(project, "eslint") / "bin" / "eslint.js"
+    script.write_text(
+        f"const config = process.argv.includes('--print-config');\n"
+        f"process.stdout.write(config ? {json.dumps(config)} : {json.dumps(report)});\n"
+        "process.exitCode = config ? 0 : 1;\n",
+        encoding="utf-8",
+    )
+    put(project / ".eslintrc.json")
+    out = edit(put(project / "src" / "a.ts"))
+    if blocks:
+        assert out["decision"] == "block" and "src/a.ts:3" in out["reason"]
+        assert "hookSpecificOutput" not in out
+    else:
+        assert "src/a.ts:3" in note(out) and "parser" in note(out)
+
+
+def test_claude_code_waits_for_the_parser_question_too():
+    hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+    limit = hooks["hooks"]["PostToolUse"][0]["hooks"][0]["timeout"]
+    per_run = int(re.search(r"^TIMEOUT = (\d+)$", HOOK.read_text(encoding="utf-8"), re.M).group(1))
+    assert limit > 4 * per_run
+
+
+def test_the_skill_runs_the_closest_tests_before_the_whole_suite():
+    skill = (PLUGIN / "skills" / "test" / "SKILL.md").read_text(encoding="utf-8")
+    steps = skill.split("## 2.", 1)[1].split("## 3.", 1)[0]
+    assert steps.index("tests closest to the change") < steps.index("whole suite")
+
+
 def test_claude_code_waits_longer_than_the_slowest_edit():
     hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
     limit = hooks["hooks"]["PostToolUse"][0]["hooks"][0]["timeout"]
