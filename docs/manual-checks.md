@@ -71,6 +71,7 @@ subprocess tests in `tests/`.
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-12-23 | 0.2.1 | Garimpei PR #357, a new interactive session | yes to 1–3 (five questions, one graded partly). Two findings: an answer that left out half of the question was graded right, and the author was asked to explain a missed answer back, which helped but was not in the skill. Both written into the skill in 0.2.2, not yet rerun |
+| 2026-12-24 | 0.2.3 (skill unchanged since 0.2.2) | working-bee PR #21, a real session | yes to 1–3 (five questions: one right, three partly, one missed). Both 0.2.2 fixes hold: half an answer was graded partly, and the author was asked to explain back once, and not after "I don't know" |
 
 ## dev-workflow: `/dependabot-triage`
 
