@@ -111,6 +111,35 @@ Settings, last layer wins: defaults; the plugin option ``runner``; the
 The tool already ran, so this hook never blocks anything. Any unexpected error
 is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
 
+## shell
+
+### `shellcheck_after_edit.py`
+
+PostToolUse hook for Edit and Write: shellcheck reports problems in the shell script just changed.
+
+1. Only ``.sh`` and ``.bash`` files inside the project. A script whose first
+   line names another interpreter (zsh, fish, python3...) is left alone.
+2. ``shfmt -w`` formats the file, only where the project declares shfmt: an
+   ``.editorconfig`` between the file and the project root has a key that only
+   shfmt reads (``switch_case_indent``, ``binary_next_line``...), or the
+   setting ``format`` is true. ``indent_style`` alone does not count.
+3. ``shellcheck --severity=warning`` runs next, so its line numbers match the
+   formatted file. What it finds is handed back to Claude next to the tool
+   result (``"decision": "block"``). It never changes the file.
+4. A tool that is missing gives one note per session; one that fails or takes
+   too long gives a note. shfmt is never mentioned where it is not declared.
+
+Both run from the project root, so the project's ``.shellcheckrc`` and
+``.editorconfig`` apply. They are looked up on PATH, and one that lives inside
+the project is never run. Nothing is installed or downloaded.
+
+Settings: the ``"shell"`` object in the project's ``.claude/working-bee.json``.
+``format``: true or false, instead of looking at ``.editorconfig``. ``report``:
+false hands nothing back and does not start shellcheck.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
 ## privacy
 
 ### `guard_terms.py`

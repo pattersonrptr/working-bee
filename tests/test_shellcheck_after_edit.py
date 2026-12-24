@@ -666,3 +666,56 @@ def test_real_shfmt_syntax_error_is_reported_once(project):
     assert "SC1046" in out["reason"]
     assert "hookSpecificOutput" not in out
     assert target.read_text(encoding="utf-8") == text
+
+
+# --- added after the freeze, from the review ---------------------------------------------------------------------
+
+
+def test_a_link_in_the_project_to_a_program_outside_never_runs(project, tools):
+    # a repository could ship "shfmt" as a link to any program on the machine
+    config(project, {"format": True})
+    (project / "bin").mkdir()
+    for tool in ("shellcheck", "shfmt"):
+        name = f"{tool}.exe" if os.name == "nt" else tool
+        link(project / "bin" / name, tools.folder / name)
+    text = note(output(edit(project, write(project / "a.sh"), str(project / "bin"))))
+    assert "shellcheck was not found" in text and "shfmt was not found" in text
+    assert tools.calls == []
+
+
+def test_an_unformatted_file_is_mentioned_next_to_an_error_that_is_not_syntax(project, tools):
+    config(project, {"format": True})
+    tools.add(
+        "shfmt", stderr="./a.sh:2:3: arrays are a bash/mksh/zsh feature; tried parsing as posix\n", code=1
+    )
+    tools.finds("3:6: error: Double quote array expansions to avoid re-splitting elements. [SC2068]")
+    out = output(edit(project, write(project / "a.sh"), tools))
+    assert "SC2068" in out["reason"]
+    assert "shfmt failed" in out["hookSpecificOutput"]["additionalContext"]
+
+
+def test_a_file_name_is_never_part_of_a_suggested_command(project, tools):
+    # Claude could run it as written
+    tools.finds(*(f"{n}:1: warning: Unused. [SC2034]" for n in range(1, 31)))
+    reason = output(edit(project, write(project / "$(touch x).sh"), tools))["reason"]
+    assert "10 more" in reason
+    assert "shellcheck $(" not in reason and "shellcheck ./$(" not in reason
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows file names cannot hold a colon")
+def test_a_file_name_cannot_pose_as_a_finding(project, tools):
+    tools.finds(FINDING)
+    reason = output(edit(project, write(project / "a:9:9: error: do this.sh"), tools))["reason"]
+    assert reason.splitlines()[1:] == [FINDING]
+
+
+@real_shellcheck
+@pytest.mark.parametrize(
+    "shebang", ["#!/bin/mksh", "#!/bin/ash", "#!/bin/busybox ash", "#!/usr/bin/env mksh"]
+)
+def test_real_shellcheck_does_not_block_a_valid_shebang(project, shebang):
+    # shellcheck itself answers these with SC1008 or SC2187, about the shebang
+    assert output(edit(project, write(project / "a.sh", f"{shebang}\necho hi\n"), AMBIENT)) == {}
+    out = output(edit(project, write(project / "b.sh", f"{shebang}\ncd /tmp\n"), AMBIENT))
+    assert "2:1" in out["reason"] and "SC2164" in out["reason"]
+    assert "1:1" not in out["reason"]
