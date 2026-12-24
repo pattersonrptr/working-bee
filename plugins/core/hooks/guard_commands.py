@@ -15,7 +15,9 @@ Asks the user: force pushes to other branches, ``git push --all``,
 
 Branch protection on the git host is the real lock; this hook stops Claude
 earlier, with a clear message. The command parsing is a heuristic: it reads
-each segment of a chain (``&&``, ``||``, ``;``, ``|``, new lines) on its own.
+each segment of a chain (``&&``, ``||``, ``;``, ``|``, new lines) on its own,
+follows ``cd`` between segments, and tracks the branch of each repository it
+meets. A ``cd`` it cannot resolve (a variable, ``cd -``) is ignored.
 Any unexpected error lets the call through (fail-open).
 """
 
@@ -53,6 +55,11 @@ FINDSTR_OPT = re.compile(r"^/[a-z](?::.*)?$", re.I)  # /s, /i, /c:"text"
 DANGEROUS_TARGETS = {"/", "~", "$home", "${home}", "$env:userprofile", ".", "..", "*", ""}
 DRIVE_ROOT = re.compile(r"^(?:[a-z]:|/[a-z])$")  # C: (Windows) or /c (Git Bash)
 
+CD_COMMANDS = {"cd", "chdir", "set-location", "sl"}
+UNRESOLVED = re.compile(r"[$`*?]")  # only the shell knows what these become
+REDIRECT = re.compile(r"^(?:\d*|&|\*)[<>]")  # 2>/dev/null, &>log, > file
+NEW_BRANCH = re.compile(r"^(?:-[a-zA-Z]*[cCbB]|--create|--force-create|--orphan)$")
+
 Decision = tuple[str, str]  # ("deny" | "ask", reason)
 
 
@@ -75,11 +82,62 @@ def git_call(tokens: list[str], cwd: Path) -> tuple[str, list[str], Path] | None
     i, where = 1, cwd
     while i < len(tokens) and tokens[i].startswith("-"):
         if tokens[i] == "-C" and i + 1 < len(tokens):
-            where = cwd / tokens[i + 1]
+            where = where / tokens[i + 1]
         i += 2 if tokens[i] in GIT_OPTS_WITH_VALUE else 1
     if i >= len(tokens):
         return None
     return tokens[i], tokens[i + 1 :], where
+
+
+def without_redirects(args: list[str]) -> list[str]:
+    kept, skip = [], False
+    for arg in args:
+        if skip:
+            skip = False
+        elif REDIRECT.match(arg):
+            skip = arg.endswith((">", "<"))  # the file is the next word
+        else:
+            kept.append(arg)
+    return kept
+
+
+def change_dir(args: list[str], here: Path) -> Path:
+    """Where a ``cd`` leads, or ``here`` when that cannot be known."""
+    targets = [a for a in args if not a.startswith("-") and a.lower() != "/d"]
+    if "-" in args or len(targets) > 1 or any(UNRESOLVED.search(t) for t in targets):
+        return here
+    there = here / Path(targets[0] if targets else "~").expanduser()
+    return there if there.is_dir() else here
+
+
+def repo_root(where: Path) -> str:
+    """One key for every folder of the same checkout."""
+    return c.git(where, "rev-parse", "--show-toplevel") or str(where)
+
+
+def branch_after(
+    sub: str, args: list[str], where: Path, branch: str | None, protected: list[str]
+) -> str | None:
+    """The branch a ``git switch`` or ``git checkout`` leaves checked out; None when it cannot be known."""
+    for i, arg in enumerate(args):
+        if arg.startswith(("--create=", "--force-create=", "--orphan=")):
+            return arg.split("=", 1)[1]
+        if NEW_BRANCH.match(arg):
+            return args[i + 1] if i + 1 < len(args) else None
+    if "--detach" in args or "-d" in args or "-" in args:
+        return None
+    names = [a for a in args if not a.startswith("-")]
+    if sub == "checkout" and ("--" in args or len(names) > 1):
+        return branch  # restores files, stays on the branch
+    if not names:
+        return branch
+    name = names[0]
+    if UNRESOLVED.search(name):
+        return None
+    if sub == "checkout" and name not in protected and (where / name).exists():
+        if c.git(where, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}") is None:
+            return branch  # a file, not a branch
+    return name
 
 
 def branch_name(refspec: str) -> str:
@@ -179,30 +237,43 @@ def decide(event: dict) -> Decision | None:
     cwd = Path(event.get("cwd") or root)
     protected = c.settings(root)["protected_branches"]
     asked: Decision | None = None
-    branch: str | None = None
-    branch_known = False
+    branches: dict[str, str | None] = {}  # repository -> the branch it is on at this point of the command
+    here, outer, closing = cwd, [], 0  # outer: the folders to return to when subshells end
     for segment in SEGMENT_SPLIT.split(command):
-        tokens = words(segment.strip())
+        for _ in range(min(closing, len(outer))):
+            here = outer.pop()
+        text = segment.strip()
+        while text.startswith("("):
+            outer.append(here)
+            text = text[1:].lstrip()
+        closing = len(text) - len(text.rstrip(")")) if outer else 0
+        tokens = words(text[: len(text) - closing])
         if not tokens:
             continue
         name = tokens[0].lower()
         decision: Decision | None = None
         if tokens[:3] == ["gh", "pr", "merge"] and "--admin" in tokens:
             decision = "deny", "gh pr merge --admin bypasses branch protection"
+        elif name in CD_COMMANDS:
+            here = change_dir(without_redirects(tokens[1:]), here)
         elif name in RM_COMMANDS:
             decision = check_rm(tokens)
         elif name in READERS and any(c.is_secret_file(c.basename(t)) for t in read_targets(name, tokens[1:])):
             decision = "deny", "printing a secret file would put it in the conversation"
         else:
-            call = git_call(tokens, cwd)
+            call = git_call(tokens, here)
             if call is None:
                 continue  # not a command we judge (or a line of a commit message)
             sub, args, where = call
+            branch: str | None = None
+            if sub in ("switch", "checkout", "commit", "push"):
+                repo = repo_root(where)
+                if repo not in branches:
+                    branches[repo] = c.git(where, "branch", "--show-current")
+                branch = branches[repo]
             if sub in ("switch", "checkout"):
-                branch, branch_known = None, True  # the branch changes mid-command
+                branches[repo] = branch_after(sub, without_redirects(args), where, branch, protected)
                 continue
-            if sub in ("commit", "push") and not branch_known:
-                branch, branch_known = c.git(where, "branch", "--show-current"), True
             decision = check_git(sub, args, branch, protected)
         if decision and decision[0] == "deny":
             return decision

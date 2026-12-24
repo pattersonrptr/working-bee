@@ -34,7 +34,9 @@ Asks the user: force pushes to other branches, ``git push --all``,
 
 Branch protection on the git host is the real lock; this hook stops Claude
 earlier, with a clear message. The command parsing is a heuristic: it reads
-each segment of a chain (``&&``, ``||``, ``;``, ``|``, new lines) on its own.
+each segment of a chain (``&&``, ``||``, ``;``, ``|``, new lines) on its own,
+follows ``cd`` between segments, and tracks the branch of each repository it
+meets. A ``cd`` it cannot resolve (a variable, ``cd -``) is ignored.
 Any unexpected error lets the call through (fail-open).
 
 ### `guard_files.py`

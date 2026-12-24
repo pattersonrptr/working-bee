@@ -25,6 +25,9 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **The Grep tool with no `path` searches the whole project** (2026-11-24). `guard_files` only sees the path
   argument. ripgrep skips git-ignored files by default, so keep `.env` in `.gitignore`.
 
+- **`guard_commands` reads heredoc text as commands** (verified 2026-12-23). Writing a file through a shell heredoc
+  is blocked on `main` when a line of the text looks like a commit or a push. Kept on purpose: `bash <<EOF` does
+  run that text, so skipping it would open a hole. Create such files with the Write tool.
 - **A formatter in PostToolUse does not break Claude's next Edit** (verified 2026-11-24). Claude Code notices the
   file changed after the edit and tells Claude so ("likely a formatter... Read the file first" if the next
   `old_string` targets a reformatted region). No workaround needed.
