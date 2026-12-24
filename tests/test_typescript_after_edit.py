@@ -814,6 +814,126 @@ def test_the_skill_names_what_it_must_follow():
     assert re.search(r"\$env:COREPACK_ENABLE_NETWORK ?= ?['\"]0['\"]", text)  # PowerShell
 
 
+# Added after the review and QA of the first version
+
+
+@needs_node
+def test_a_prettier_failure_is_not_hidden_by_other_problems(project, edit):
+    install(project, "eslint", code=1, stdout=eslint_json([message(7, "no-undef")]))
+    install(project, "prettier", code=2, stderr="[error] Invalid configuration")
+    put(project / "eslint.config.js")
+    put(project / ".prettierrc")
+    out = edit(put(project / "a.ts"))
+    assert "no-undef" in out["reason"]
+    assert "Invalid configuration" in out["hookSpecificOutput"]["additionalContext"]
+
+
+@needs_node
+def test_a_syntax_error_is_not_reported_twice(project, edit):
+    install(project, "eslint", code=1, stdout=eslint_json([message(3, None, "Parsing error: Unexpected")]))
+    install(project, "prettier", code=2, stderr="[error] a.ts: SyntaxError: Expression expected. (3:5)")
+    put(project / "eslint.config.js")
+    put(project / ".prettierrc")
+    out = edit(put(project / "a.ts"))
+    assert "Parsing error" in out["reason"] and "hookSpecificOutput" not in out
+
+
+@needs_node
+def test_the_packages_own_ignore_file_comes_last(project, edit):
+    # Prettier 2 keeps only the last --ignore-path: the one it would read when run by hand in that folder
+    install(project, "prettier")
+    package = project / "packages" / "web"
+    put(package / ".prettierrc")
+    put(project / ".prettierignore")
+    own = put(package / ".prettierignore")
+    edit(put(package / "a.ts"))
+    args = edit.calls()[0]["args"]
+    last = [args[i + 1] for i, arg in enumerate(args) if arg == "--ignore-path"][-1]
+    assert (package / last).resolve() == own
+
+
+@needs_node
+@pytest.mark.parametrize("name", ["a.ts", "a.tsx", "a.mts", "a.cts"])
+def test_eslintrc_without_a_typescript_parser_does_not_block_valid_code(project, edit, name):
+    # ESLint 8 skips .ts files on its own, but parses one named on the command line, as JavaScript
+    fatal = message(1, None, "Parsing error: The keyword 'interface' is reserved")
+    install(project, "eslint", code=1, stdout=eslint_json([fatal]))
+    put(project / ".eslintrc.json")
+    text = note(edit(put(project / name)))
+    assert "Parsing error" in text and "ESLint" in text
+
+
+@needs_node
+def test_eslintrc_syntax_errors_in_javascript_and_other_errors_still_go_back(project, edit):
+    fatal = message(1, None, "Parsing error: Unexpected token")
+    install(project, "eslint", code=1, stdout=eslint_json([fatal, message(7, "no-undef")]))
+    put(project / ".eslintrc.json")
+    assert "Parsing error" in edit(put(project / "a.js"))["reason"]
+    assert "no-undef" in edit(put(project / "a.ts"))["reason"]
+
+
+def test_claude_code_waits_longer_than_the_slowest_edit():
+    hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+    limit = hooks["hooks"]["PostToolUse"][0]["hooks"][0]["timeout"]
+    per_run = int(re.search(r"^TIMEOUT = (\d+)$", HOOK.read_text(encoding="utf-8"), re.M).group(1))
+    assert limit > 3 * per_run  # ESLint, then Biome's format and lint when fix is off
+
+
+@needs_node
+def test_relative_path_entries_are_skipped_outside_the_project_too(project, edit, tmp_path, monkeypatch):
+    install(project, "eslint")
+    put(project / "eslint.config.js")
+    for name in ("node", "node.exe"):
+        put(tmp_path / "elsewhere" / "bin" / name, '#!/bin/sh\necho planted >> "$FAKE_LOG"\n').chmod(0o755)
+    monkeypatch.chdir(tmp_path / "elsewhere")
+    path = os.pathsep.join(["bin", os.environ["PATH"]])
+    assert edit(put(project / "a.ts"), env={"PATH": path}) == {}
+    assert edit.tools() == ["eslint"]
+
+
+@needs_node
+def test_a_missing_tool_is_never_downloaded(project, edit, tmp_path):
+    for name in ("npx", "npm", "pnpm", "yarn", "bun", "bunx", "corepack"):
+        for file in (name, f"{name}.exe", f"{name}.cmd"):
+            put(tmp_path / "global" / file, '#!/bin/sh\necho planted >> "$FAKE_LOG"\n').chmod(0o755)
+    put(project / "eslint.config.js")
+    path = os.pathsep.join([str(tmp_path / "global"), os.environ["PATH"]])
+    assert "ESLint" in note(edit(put(project / "a.ts"), env={"PATH": path}))
+    assert not edit.log.exists()
+
+
+def flat(path: Path) -> str:
+    return " ".join(path.read_text(encoding="utf-8").split())
+
+
+def test_the_skill_forbids_downloads_and_watch_mode():
+    skill = flat(PLUGIN / "skills" / "test" / "SKILL.md")
+    assert "Never download anything without asking" in skill
+    assert re.search(r"Never use [^.]*`npx`", skill)
+    assert re.search(r"[Nn]ever [^.]*watch mode", skill)
+    assert "--watchAll=false" in skill and "`--run`" in skill
+    assert skill.index("whole suite") < skill.index("tsc --noEmit")
+    assert "`typecheck`" in skill
+
+
+def test_the_readme_says_what_runs_without_a_prompt_and_how_to_stop_it():
+    readme = flat(PLUGIN / "README.md")
+    assert "without a permission prompt" in readme
+    for needed in (
+        "ESLint",
+        "Prettier",
+        "Biome",
+        '"fix": ',
+        '"format": ',
+        '"report": ',
+        "/plugin disable typescript",
+    ):
+        assert needed in readme
+    assert re.search(r"configurations? [^.]*(is|are) code", readme)
+    assert re.search(r"Claude (itself )?(has )?(just )?(writes|wrote|written|changes)", readme)
+    assert "Plug'n'Play" in readme
+
+
 # The real tools
 
 
