@@ -437,6 +437,83 @@ def test_unexpected_errors_fail_open_unless_debugging(project, debug, fails):
     assert proc.stdout == ""
 
 
+# --- found in review, after the tests above were frozen
+
+
+@pytest.mark.parametrize("source", [b"// package main\r\n", b"\r\nfunc f() {\r\n\tx()\r\n}\r\n"])
+def test_crlf_without_a_package_line_is_kept(project, source):
+    # gofmt keeps the blank space around a fragment, carriage returns included
+    if REAL is None:
+        pytest.skip("gofmt not installed")
+    target = write(project / "main.go", source)
+    for _ in range(2):
+        assert output(edit(project, target, Path(REAL).parent)) == {}
+        assert untouched(target, source)
+
+
+@pytest.mark.parametrize(("first", "rest"), [(b"\n", b"\r\n"), (b"\r\n", b"\n")])
+def test_mixed_line_endings_follow_the_majority(project, fake, first, rest):
+    head, tail = MESSY.split(b"\n", 1)
+    target = write(project / "main.go", head + first + tail.replace(b"\n", rest))
+    assert output(edit(project, target, fake)) == {}
+    assert target.read_bytes() == CLEAN.replace(b"\n", rest)
+
+
+@pytest.mark.parametrize("directive", ["//line a.y:3", "//line a.y:3:7"])
+def test_syntax_error_after_a_line_directive_goes_back(project, directive):
+    # gofmt then names the file of the directive, with or without a column
+    if REAL is None:
+        pytest.skip("gofmt not installed")
+    source = f"package main\n\n{directive}\nfunc f( {{\n".encode()
+    target = write(project / "main.go", source)
+    out = output(edit(project, target, Path(REAL).parent))
+    assert out["decision"] == "block"
+    assert "main.go" in out["reason"] and "a.y:3:" in out["reason"]
+    assert untouched(target, source)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "sys.stderr.write('<standard input>:1:1: not a syntax error\\n'); sys.exit(1)\n",
+        "sys.stderr.write('panic: main.go:12:3: internal error\\n\\ngoroutine 1:\\n'); sys.exit(2)\n",
+    ],
+    ids=["exit-1", "panic"],
+)
+def test_a_failure_that_shows_a_position_is_still_a_note(project, tmp_path, body):
+    target = write(project / "main.go", MESSY)
+    assert "gofmt" in note(output(edit(project, target, fake_gofmt(tmp_path / "bin", body))))
+
+
+@pytest.mark.parametrize("path", ["", os.curdir, "tools"])
+def test_relative_path_entries_never_run(project, tmp_path, path):
+    # outside the project, so only the rule about relative entries can stop them
+    folder = fake_gofmt(tmp_path / "elsewhere")
+    fake_gofmt(folder / "tools")
+    target = write(project / "main.go", MESSY)
+    proc = subprocess.run(
+        [sys.executable, "-I", str(HOOK)],
+        input=json.dumps({"session_id": "test", "tool_input": {"file_path": str(target)}}),
+        capture_output=True,
+        encoding="utf-8",
+        env={**clean_env(project), "PATH": path},
+        cwd=folder,
+        timeout=30,
+    )
+    assert proc.returncode == 0, proc.stderr
+    assert "gofmt was not found" in note(json.loads(proc.stdout))
+    assert calls(folder) == calls(folder / "tools") == []
+
+
+def test_a_file_that_cannot_be_written_gives_a_note(project, fake):
+    target = write(project / "main.go", MESSY)
+    target.chmod(0o444)
+    if os.access(target, os.W_OK):
+        pytest.skip("this account can write read-only files")
+    assert "main.go" in note(output(edit(project, target, fake)))
+    assert untouched(target, MESSY)
+
+
 # --- the plugin and its skill
 
 
