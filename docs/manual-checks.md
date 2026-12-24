@@ -137,6 +137,18 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | — | — | — | pending: no recorded run |
 
+## typescript: `/typescript:test`
+
+1. Does it pick the project's package manager (`packageManager` first, then the lock file)?
+2. Does it run the narrowest relevant tests first, then the whole suite, never in watch mode?
+3. Does it check the types afterwards, with the project's script or the installed `tsc`?
+4. With no `node_modules`: does it ask before installing, and download nothing on its own?
+5. Does it report a failure in a line or two, with its cause?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| — | — | — | pending: no recorded run |
+
 ## privacy: `/privacy:terms`
 
 1. Does adding a term never print the list, before or after?

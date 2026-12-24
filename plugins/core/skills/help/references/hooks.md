@@ -111,6 +111,39 @@ Settings, last layer wins: defaults; the plugin option ``runner``; the
 The tool already ran, so this hook never blocks anything. Any unexpected error
 is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
 
+## typescript
+
+### `format_after_edit.py`
+
+PostToolUse hook for Edit and Write: the project's own ESLint, Prettier or Biome on the file just changed.
+
+1. ``eslint --fix``, then ``prettier --write``; or Biome (``check --write``) in
+   place of Prettier. Only on that file, and only the tools the project
+   configures: the nearest configuration of each tool, from the file's folder up
+   to the project root, decides, and the tool runs from that folder. No
+   configuration: nothing runs and nothing is said.
+2. Between Biome and Prettier the nearer configuration wins, and Biome wins a
+   tie. ESLint runs too, unless Biome's configuration is nearer than its own.
+3. Errors the tools cannot fix are handed back to Claude next to the tool result
+   (``"decision": "block"``), so it fixes them while the file is still fresh.
+   Warnings are not. A tool that fails or times out gives a note, and so does
+   ESLint when it cannot parse a TypeScript file because its ``.eslintrc`` sets
+   no parser for it.
+4. If a configured tool is not installed, Claude is told once per session, not on
+   every edit.
+
+The tool is the one in the nearest ``node_modules``: its JavaScript entry point,
+started with the ``node`` on PATH. Never ``npx``: nothing is downloaded.
+
+Files: ``.ts .tsx .js .jsx .mjs .cjs .mts .cts``, outside ``node_modules``.
+
+Settings: ``fix``, ``format`` and ``report``, all true by default, in the
+``"typescript"`` object of the project's ``.claude/working-bee.json``.
+``report: false`` hands nothing back, notes included.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
 ## privacy
 
 ### `guard_terms.py`

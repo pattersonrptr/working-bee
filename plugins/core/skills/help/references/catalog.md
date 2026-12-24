@@ -48,6 +48,20 @@ Runs on its own (hooks):
 
 - `ruff_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Ruff fixes and formats the Python file just changed.
 
+## typescript 0.1.0
+
+The TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome fixes and formats every file Claude edits; /test runs the tests with the project's package manager, then checks the types.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/typescript:test [test file or pattern; empty for the tests related to the change]`: Runs the project's JavaScript or TypeScript tests with its own package manager (npm, pnpm, yarn or bun), the narrowest relevant tests first and then the whole suite, then checks the types, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `format_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): The project's own ESLint, Prettier or Biome on the file just changed.
+
 ## privacy 0.3.0
 
 Asks before sensitive terms or personal data (e-mails, phones, CPF, addresses, internal hosts) leave through files, commits, pushes or published text.
