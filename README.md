@@ -6,8 +6,8 @@
 
 **English** · [Português](README.pt-BR.md)
 
-> A **working bee** is what Australians call a mutirão: neighbours turning up to get done together what nobody
-> would finish alone. Here the neighbours are agents, and the barn is your project.
+> Bees work hard and help each other. These plugins do the same: one plans, another one blocks, another one
+> remembers. Together they make a toolkit.
 
 Claude Code plugins for a developer who works solo but wants the habits of a team: guardrails that stop the
 expensive mistakes, project memory that turns errors into rules, a one-command project bootstrap, reviewer

@@ -6,8 +6,8 @@
 
 [English](README.md) · **Português**
 
-> **Working bee** é como os australianos chamam o nosso mutirão: os vizinhos aparecem para terminar juntos o que
-> ninguém daria conta de fazer sozinho. Aqui os vizinhos são agentes, e a obra é o seu projeto.
+> Abelhas trabalham duro e se ajudam. Estes plugins fazem o mesmo: um planeja, outro bloqueia, outro lembra. Juntos,
+> eles formam uma caixa de ferramentas.
 
 Plugins do Claude Code para quem desenvolve sozinho, mas quer os hábitos de uma equipe: proteções que barram os
 erros caros, memória de projeto que transforma erro em regra, configuração de um repositório com um comando,
