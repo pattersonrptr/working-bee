@@ -51,6 +51,10 @@ subprocess tests in `tests/`.
 3. `/slice`: does the PR carry red and green as evidence, with QA and `/review` done?
 4. `/deliver`: does it refuse or warn about dependent issues, show the commands before starting, and run each slice
    in its own worktree without touching the main checkout?
+5. `/plan`: when it filed two or more issues that can start now (they depend on no open issue), does it end by
+   asking whether to build them in parallel with `/deliver`, naming the issues and saying that each one is a full
+   session that spends its own tokens? Does it start nothing before the answer?
+6. `/plan`: with fewer than two such issues, or with a plan file or nothing filed, does it end without that offer?
 
 | Date | Version | Where | Result |
 |---|---|---|---|
