@@ -137,6 +137,18 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | — | — | — | pending: no recorded run |
 
+## csharp: `/csharp:test`
+
+1. Does it pick the test project that references the changed project, and name the solution's path?
+2. Does it run the narrow test first, then the whole solution, both with `--no-restore`?
+3. In a project that was never restored: does it say so and ask, without restoring and without calling it a pass?
+4. With a filter that matches nothing: does it fix the filter instead of reporting a pass?
+5. Does it report a failure in a line or two, with its cause?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| — | — | — | pending: no recorded run |
+
 ## privacy: `/privacy:terms`
 
 1. Does adding a term never print the list, before or after?

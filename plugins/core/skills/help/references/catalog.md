@@ -48,6 +48,20 @@ Runs on its own (hooks):
 
 - `ruff_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Ruff fixes and formats the Python file just changed.
 
+## csharp 0.1.0
+
+The C# hat: the CSharpier a project declares formats every C# file Claude edits; /csharp:test runs the narrow test, then the whole solution, without restoring anything unasked.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/csharp:test [test class, project or filter; empty for the tests related to the change]`: Runs the .NET tests related to a C# change, the narrowest relevant test first, then the whole solution, without restoring packages, checks that tests really ran, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `csharpier_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): CSharpier formats the C# file just changed, where the project declares it.
+
 ## privacy 0.3.0
 
 Asks before sensitive terms or personal data (e-mails, phones, CPF, addresses, internal hosts) leave through files, commits, pushes or published text.

@@ -46,6 +46,7 @@ phase 7 is optional.
 | [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: a new repository configured in minutes | ✅ 0.1.1 |
 | [`dev-workflow`](plugins/dev-workflow/) | planner, implementer, QA and reviewer subagents; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` runs slices in parallel background sessions | ✅ 0.3.0 |
 | [`python-backend`](plugins/python-backend/) | the Python hat: ruff after every edit, a test skill | ✅ 0.1.0 |
+| [`csharp`](plugins/csharp/) | the C# hat: CSharpier after every edit where the project declares it, a test skill that never restores packages without asking | ✅ 0.1.0 |
 | [`privacy`](plugins/privacy/) | asks before sensitive terms, personal data or access keys leave through files, commits, pushes or `gh` | ✅ 0.3.0 |
 | [`fluency`](plugins/fluency/) | `/fluency:session-coach`: how you worked with Claude in a session, by the 4Ds of AI Fluency, with quotes and one thing to change | ✅ 0.1.1 |
 

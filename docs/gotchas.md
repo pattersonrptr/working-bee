@@ -161,6 +161,25 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **On a private repository, macOS runners use minutes 10x and Windows 2x.** The full matrix costs about 15 billed
   minutes per run; drop macOS from pull requests if the free quota gets tight.
 
+## .NET
+
+- **`dotnet test --no-restore` on a project that was never restored prints nothing and exits 0** (verified
+  2026-12-24, .NET SDK 10.0.405, the xunit template). `dotnet build --no-restore` does fail, with NETSDK1004. A
+  `--filter` that matches nothing exits 0 too. With one test project restored and one not, `dotnet test <solution>
+  --no-restore` prints only the first one's "Passed!" and exits 0. Look for a count of passed tests from each test
+  project, not at the exit code.
+- **CSharpier exits 1 for everything** (verified 2026-12-24, 1.0.0 and 1.4.3): a syntax error, a crash, a bad option,
+  a tool that is not restored. Only the text tells them apart, and the sentence changed between versions. The hook in
+  `plugins/csharp` looks for the file name and the `(line,col): error CS...` lines instead.
+- **`dotnet csharpier` opens a network connection for telemetry** (verified 2026-12-24 with strace) unless
+  `DOTNET_CLI_TELEMETRY_OPTOUT=1` is set; with it there is none.
+- **CSharpier damages files that are not UTF-8** (verified 2026-12-24, 1.0.0 and 1.4.3, Linux). It reads Latin-1 or
+  Windows-1252 as UTF-8, writes U+FFFD for each accent and exits 0. UTF-8 and UTF-16 with a byte order mark are kept.
+  The hook leaves the other files alone.
+- **Killing `dotnet` does not stop CSharpier** (verified 2026-12-24, 1.4.3, Linux). It runs as a child process, survives
+  the timeout of `subprocess.run` and later overwrites newer edits. The hook kills the whole process group, and uses
+  `taskkill /T` on Windows (that side was not run by hand).
+
 ## Windows and git
 
 - **A CRLF in a shell script breaks bash** (`$'\r': command not found`). This machine has `core.autocrlf=true`;

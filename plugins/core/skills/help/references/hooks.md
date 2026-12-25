@@ -111,6 +111,36 @@ Settings, last layer wins: defaults; the plugin option ``runner``; the
 The tool already ran, so this hook never blocks anything. Any unexpected error
 is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
 
+## csharp
+
+### `csharpier_after_edit.py`
+
+PostToolUse hook for Edit and Write: CSharpier formats the C# file just changed, where the project declares it.
+
+1. Only ``.cs`` files inside the project, and only when a .NET tool manifest
+   (``.config/dotnet-tools.json`` or ``dotnet-tools.json``, from the file's
+   folder up to the project root) declares CSharpier. No declaration: silence.
+2. ``dotnet csharpier format`` runs from the manifest's folder, so the
+   project's version and configuration apply. Only CSharpier 1.x: another
+   version gives one note per session and nothing runs.
+3. A syntax error is handed back to Claude next to the tool result
+   (``"decision": "block"``), and the file is left as it was.
+4. No ``dotnet``, no compatible SDK, or a CSharpier that is not restored gives
+   one note per session. Any other failure gives a note. So does taking too
+   long: ``dotnet`` and the CSharpier it started are then stopped.
+5. A file that is not UTF-8 (or UTF-16 with a byte order mark) is left alone,
+   with one note per session: CSharpier would damage its accents.
+
+``dotnet`` is looked up on PATH, and one that lives inside the project is never
+run. Its telemetry is turned off. Nothing is restored, installed or downloaded.
+
+Settings: the ``"csharp"`` object in the project's ``.claude/working-bee.json``.
+``format``: false turns the hook off. ``report``: false formats and hands
+nothing back.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
 ## privacy
 
 ### `guard_terms.py`
