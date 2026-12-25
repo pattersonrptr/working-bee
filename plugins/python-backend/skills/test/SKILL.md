@@ -2,7 +2,7 @@
 name: test
 description: Runs the project's Python tests with its own runner (uv, poetry, a .venv or plain python), the narrowest relevant tests first and then the whole suite, and reports failures briefly with their cause. Use when Python code changed and needs checking, before a commit or a pull request, when the user asks to run the tests, or when the user runs /test.
 argument-hint: "[test path, node id or -k expression; empty for the tests related to the change]"
-allowed-tools: Bash, PowerShell, Read, Grep, Glob
+allowed-tools: Read, Grep, Glob
 ---
 
 # Run the Python tests
