@@ -148,7 +148,7 @@ covered by `tests/test_handoff_nudge.py`.
 
 | Date | Version | Where | Result |
 |---|---|---|---|
-| — | — | — | pending: no recorded run |
+| 2026-12-25 | 0.1.0 | a disposable copy of a real repository with two npm packages (Vitest), headless (`claude -p`, Sonnet, Linux): one run that passes, one with a bug and a type error planted, one in the package with no `node_modules` | 1: yes for npm by its lock file; `packageManager`, pnpm, yarn and bun not tried. 2: yes, with a test path. 3: yes, `tsc -b --noEmit` in a package whose `tsconfig.json` only has `references`. 4: yes, it asked before `npm ci` and downloaded nothing, with `npm` and `npx` allowed. 5: yes, it found both causes, in a short paragraph each, and changed no file |
 
 ## go: `/go:test`
 

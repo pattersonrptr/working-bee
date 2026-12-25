@@ -141,6 +141,10 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   step in the middle, such as `/slice`, has to run in a session.
 - **Worktrees branch from the remote's default branch, not from your `HEAD`** (docs, 2026-12-06), for `claude -w`,
   background sessions and `isolation: worktree` alike. Unpushed commits on your branch are not there.
+- **`claude rm` cannot remove a `blocked` session while the background service is off** (verified 2026-12-25, 2.1.358,
+  Linux). It says "the background service may be restarting. Try again in a moment", but trying again did not help;
+  `claude stop` fails the same way. Finished sessions are removed fine. Fix: keep `claude daemon run` open in another
+  terminal while running `claude rm`.
 
 ## Skills
 
