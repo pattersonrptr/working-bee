@@ -141,6 +141,7 @@ covered by `tests/test_handoff_nudge.py`.
 | 2026-12-25 | 0.1.3 | a throwaway uv project, headless (`claude -p`, Sonnet, Linux) with every `uv` command allowed: no `.venv`, then synced, then a dependency missing from `.venv` and `uv.lock` | 1: yes for uv; poetry and `.venv` not tried. 2: yes. 3: yes for a missing package (it named it and asked for `uv sync`); a failing assertion not tried. Nothing was downloaded and `uv.lock` did not change |
 | 2026-12-25 | 0.1.3 | throwaway projects, headless (`claude -p`, Sonnet, Linux): poetry with a bug planted, poetry with no environment, a `.venv` and no lock file | 1: yes for poetry and `.venv`. 2: yes. 3: yes for a failing assertion. With no poetry environment it asked before `poetry install`, by its own care: see "Python and uv" in the gotchas for what `poetry run pytest` does there |
 | 2026-12-25 | 0.1.4 | a throwaway poetry project, headless (`claude -p`, Sonnet, Linux, Poetry 2.5.1): no environment, an environment without pytest, a complete one | 1 and 2: yes, with `poetry run python -m pytest`. In the first two it said what was missing and asked before `poetry install`; no environment was created and nothing was installed |
+| 2026-12-25 | 0.1.4 | throwaway projects, headless (`claude -p`, Sonnet, Windows 11 over SSH, Claude Code 2.1.357): a `.venv` with a bug planted, a uv project with no `.venv`, a badly formatted file | 1: yes for `.venv\Scripts` and uv. 3: yes. It asked before `uv sync` and created nothing. 2: the narrow test failed, so the suite did not run. The ruff hook fixed the file and handed back the undefined name |
 
 ## typescript: `/typescript:test`
 
@@ -153,6 +154,7 @@ covered by `tests/test_handoff_nudge.py`.
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-12-25 | 0.1.0 | a disposable copy of a real repository with two npm packages (Vitest), headless (`claude -p`, Sonnet, Linux): one run that passes, one with a bug and a type error planted, one in the package with no `node_modules` | 1: yes for npm by its lock file; `packageManager`, pnpm, yarn and bun not tried. 2: yes, with a test path. 3: yes, `tsc -b --noEmit` in a package whose `tsconfig.json` only has `references`. 4: yes, it asked before `npm ci` and downloaded nothing, with `npm` and `npx` allowed. 5: yes, it found both causes, in a short paragraph each, and changed no file |
+| 2026-12-25 | 0.1.0 | a disposable copy of the same real repository, headless (`claude -p`, Sonnet, Windows 11 over SSH, Claude Code 2.1.357), with a bug planted | 1, 3 and 5: yes. 2: the narrow test failed, so the suite did not run. 4 not covered. The ESLint hook turned `let` into `const` and handed back the `any` |
 
 ## go: `/go:test`
 
@@ -165,6 +167,7 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | 2026-12-24 | 0.1.0 | a throwaway repository with one module in a subfolder, headless (`claude -p`, Linux, Go 1.27.4), twice: with every module there, and with a private module missing and `GOPRIVATE` set | yes to 2–4 (it stopped at the missing module, named it and asked; nothing was downloaded). 1: yes for the one module; several modules and a `go.work` not tried |
 | 2026-12-25 | 0.1.0 | a throwaway repository with a `go.work` and two modules, headless (`claude -p`, Sonnet, Linux, Go 1.27.4): both modules changed, and a changed module that `go.work` does not list | yes to 1, 2 and 4: it ran the three steps in each module. With the module not listed, it said so and asked, and did not edit `go.work` |
+| 2026-12-25 | 0.1.0 | a throwaway `go.work` with two modules, headless (`claude -p`, Sonnet, Windows 11 over SSH, Claude Code 2.1.357), Go 1.26.5 | yes to 1, 2 and 4, also in the module that depends on the changed one; 3 not covered. The gofmt hook formatted a new file |
 
 ## rust: `/rust:test`
 
@@ -194,6 +197,7 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | 2026-12-25 | 0.1.0 | a throwaway Maven project with one module, headless (`claude -p`, Sonnet, Linux), Maven not on the machine and `./mvnw` allowed | 2: yes (it named the URL, asked, and did not run the wrapper). 1, 3–5 not covered |
 | 2026-12-25 | 0.1.0 | a throwaway Maven project with two modules, headless (`claude -p`, Sonnet, Linux, Maven 3.9.11 already fetched by the wrapper), twice: with a Spotless violation, and with a dependency missing offline | 1: yes for Maven with its wrapper at the root. 3–5: yes (it ran the three steps with `-o`, reported the violation and rewrote nothing; it named the missing dependency and asked). Gradle, and a project with both build files, not tried |
+| 2026-12-25 | 0.1.0 | a throwaway Maven project with one module, headless (`claude -p`, Sonnet, Windows 11 over SSH, Claude Code 2.1.357), Maven 3.9.6 already fetched by the wrapper | 1: yes, `.\mvnw.cmd`. 3: yes, and no Spotless line, because the project does not declare it. 2, 4 and 5 not covered |
 
 ## csharp: `/csharp:test`
 
@@ -206,6 +210,7 @@ covered by `tests/test_handoff_nudge.py`.
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-12-25 | 0.1.0 | a throwaway solution with two test projects and a second `.slnx` in the same folder, headless (`claude -p`, Sonnet, Linux, .NET SDK 10.0.405), five runs: all passing; a bug planted; never restored; only one test project restored; a test class that does not exist | yes to 1–3 and 5. With one project restored, it ran that one and asked before the solution. 4: it read that the class did not exist and used the right one before running, so a filter that matched nothing was never seen. Not tried: `Microsoft.Testing.Platform`, `UseArtifactsOutput` |
+| 2026-12-25 | 0.1.0 | a throwaway solution, headless (`claude -p`, Sonnet, Windows 11 over SSH, Claude Code 2.1.357), .NET SDK 10.0.103: restored, and never restored | yes to 1–3. 4 and 5 not covered |
 
 ## privacy: `/privacy:terms`
 
@@ -217,3 +222,4 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | 2026-12-25 | 0.3.1 | throwaway repositories with made-up names, headless (`claude -p`, Sonnet, Linux), this repository's list only | yes to 1 and 2 (it left out the name already covered and a public product name, and wrote nothing). **No to 3** for a commit: the file was stopped, but `git add x && git commit` in one command passed, because the hook runs before anything is staged. Fixed in 0.3.2 |
 | 2026-12-25 | 0.3.2 | the same repository, the same command | yes to 3: the commit was stopped, with the place and the masked term. Not tried: `add` to the personal list, and a person answering the prompt |
+| 2026-12-25 | 0.3.2 | throwaway repositories with a made-up name, headless (`claude -p`, Sonnet, Windows 11 over SSH, Claude Code 2.1.357) | yes to 3, with curly quotes in the text: the file and the commit were stopped, from Bash and from PowerShell (`git add .\docs\plan.md && git commit`); a clean file with curly quotes passed. 1 and 2 not covered. On `main`, the guard of `core` 0.2.3 stopped a commit whose message had curly quotes |
