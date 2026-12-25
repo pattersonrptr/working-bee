@@ -48,6 +48,7 @@ prontas; a fase 7 é opcional.
 | [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: um repositório novo configurado em minutos | ✅ 0.1.1 |
 | [`dev-workflow`](plugins/dev-workflow/) | subagentes de planejamento, implementação, QA e revisão; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` toca várias fatias em sessões paralelas em segundo plano | ✅ 0.3.0 |
 | [`python-backend`](plugins/python-backend/) | para projetos Python: ruff depois de cada edição e uma skill de testes | ✅ 0.1.1 |
+| [`shell`](plugins/shell/) | para scripts de shell: shellcheck depois de cada edição e shfmt onde o projeto o declara | ✅ 0.1.0 |
 | [`privacy`](plugins/privacy/) | pergunta antes que termos sensíveis, dados pessoais ou chaves de acesso saiam em arquivos, commits, pushes ou pelo `gh` | ✅ 0.3.1 |
 | [`fluency`](plugins/fluency/) | `/fluency:session-coach`: como você trabalhou com o Claude na sessão, pelos 4Ds do AI Fluency, com citações e uma coisa para mudar | ✅ 0.1.1 |
 
