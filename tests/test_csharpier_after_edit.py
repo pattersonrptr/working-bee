@@ -784,3 +784,48 @@ def test_the_skill_checks_every_test_project_of_the_solution(skill):
     text = " ".join(skill.split())
     assert "every test project" in text
     assert "artifacts/obj" in text  # where UseArtifactsOutput puts project.assets.json
+
+
+# --- an SDK inside the repository --------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"sdk": {"version": "10.0.100", "paths": [".dotnet", "$host$"]}}',
+        '{\n  // comments are allowed here\n  "sdk": {"paths" : ["./tools/sdk"]}\n}',
+        '{"sdk": {"p\\u0061ths": [".dotnet"]}}',
+    ],
+    ids=["paths", "comment", "escaped"],
+)
+@pytest.mark.parametrize("folder", ["", ".."], ids=["project", "above"])
+def test_dotnet_does_not_start_when_global_json_may_name_an_sdk_folder(project, dotnet, folder, text):
+    # dotnet would run a program that came with the repository, with nothing installed by the user
+    write(project / folder / "global.json", text)
+    target = write(project / "A.cs")
+    said = note(output(edit(project, target, dotnet)))
+    assert "global.json" in said and "`paths`" in said
+    assert dotnet.calls == []
+    assert target.read_text(encoding="utf-8") == MESSY
+    assert output(edit(project, target, dotnet)) == {}  # once per session
+
+
+def test_a_global_json_with_no_paths_does_not_stop_the_formatting(project, dotnet):
+    write(project / "global.json", '{"sdk": {"version": "10.0.100", "rollForward": "latestFeature"}}')
+    assert output(edit(project, write(project / "A.cs"), dotnet)) == {}
+    assert len(dotnet.calls) == 1
+
+
+def test_only_the_nearest_global_json_counts(project, dotnet):
+    # as dotnet does, from the folder it runs in
+    write(project.parent / "global.json", '{"sdk": {"paths": [".dotnet"]}}')
+    write(project / "global.json", "{}")
+    assert output(edit(project, write(project / "A.cs"), dotnet)) == {}
+    assert len(dotnet.calls) == 1
+
+
+def test_a_global_json_below_the_manifest_does_not_count(project, dotnet):
+    # dotnet runs from the manifest's folder and never sees it
+    write(project / "src" / "global.json", '{"sdk": {"paths": [".dotnet"]}}')
+    assert output(edit(project, write(project / "src" / "A.cs"), dotnet)) == {}
+    assert len(dotnet.calls) == 1
