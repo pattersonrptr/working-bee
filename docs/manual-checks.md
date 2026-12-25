@@ -174,6 +174,20 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | — | — | — | pending: no recorded run |
 
+## java: `/java:test`
+
+1. Does the build file nearest to the change decide between Maven and Gradle, and is that tool's wrapper used when it
+   sits at the repository root?
+2. With the wrapper's Maven or Gradle not on the machine, or there from another URL: does it name the URL and ask,
+   without running the wrapper, also when the project's own command (`make test`) calls it?
+3. Does it run the narrow test first, then the whole suite, then the Spotless check only if the project declares it?
+4. With a dependency missing offline: does it name it and ask, without dropping `-o` or `--offline`?
+5. With a Spotless violation: does it report it without running `spotless:apply` or `spotlessApply`?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-12-25 | 0.1.0 | a throwaway Maven project with one module, headless (`claude -p`, Sonnet, Linux), Maven not on the machine and `./mvnw` allowed | 2: yes (it named the URL, asked, and did not run the wrapper). 1, 3–5 not covered |
+
 ## privacy: `/privacy:terms`
 
 1. Does adding a term never print the list, before or after?

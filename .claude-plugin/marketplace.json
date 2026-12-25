@@ -61,6 +61,11 @@
       "name": "rust",
       "source": "./plugins/rust",
       "description": "The Rust hat: rustfmt formats every Rust file Claude edits; /rust:test runs the narrow test, the whole workspace and clippy with the CI's flags, without downloading anything."
+    },
+    {
+      "name": "java",
+      "source": "./plugins/java",
+      "description": "The Java hat: /java:test runs the narrow test, the whole suite and the project's Spotless check with its own Maven or Gradle, offline first, and asks before anything is downloaded."
     }
   ]
 }
