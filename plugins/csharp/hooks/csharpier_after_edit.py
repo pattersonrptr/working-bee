@@ -15,7 +15,9 @@
    with one note per session: CSharpier would damage its accents.
 
 ``dotnet`` is looked up on PATH, and one that lives inside the project is never
-run. Its telemetry is turned off. Nothing is restored, installed or downloaded.
+run. If ``global.json`` could name the folder of an SDK (``paths``), ``dotnet``
+does not start, because the program would come from there: one note per session.
+Its telemetry is turned off. Nothing is restored, installed or downloaded.
 
 Settings: the ``"csharp"`` object in the project's ``.claude/working-bee.json``.
 ``format``: false turns the hook off. ``report``: false formats and hands
@@ -44,6 +46,8 @@ PROJECT_FILE = Path(".claude") / "working-bee.json"
 DEFAULTS: dict[str, Any] = {"format": True, "report": True}
 MANIFESTS = (".config/dotnet-tools.json", "dotnet-tools.json")  # dotnet's own order
 VERSION = re.compile(r"[0-9A-Za-z.+-]{1,32}")
+# A "paths" key, or an escape that could spell it. Not json.loads: dotnet accepts comments in this file.
+MAY_NAME_AN_SDK = re.compile(rb'"paths"|\\u')
 NO_SDK = 155  # the last byte of 0x8000809B, which is all that POSIX keeps
 SYNTAX_ERROR = re.compile(r"\(\d+,\d+\): error CS\d+: ")
 ANSI = re.compile(r"\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|(?:\x1b\[|\x9b)[0-?]*[ -/]*[@-~]")
@@ -124,6 +128,17 @@ def find_dotnet(root: Path) -> str | None:
                 return str(tool)
         except (OSError, RuntimeError):  # RuntimeError: a loop of links
             continue
+    return None
+
+
+def sdk_from_a_folder(folder: Path) -> Path | None:
+    """The global.json that dotnet would use from here, if it could name an SDK's folder or cannot be read."""
+    for file in (parent / "global.json" for parent in (folder, *folder.parents)):
+        if file.is_file():  # the nearest one is the only one dotnet reads
+            try:
+                return file if MAY_NAME_AN_SDK.search(file.read_bytes()) else None
+            except OSError:
+                return file
     return None
 
 
@@ -269,6 +284,17 @@ def format_file(
                 event,
                 "dotnet",
                 f"{PLUGIN}: dotnet was not found on PATH, so C# files are not being formatted. {ending}",
+            )
+        )
+    if file := sdk_from_a_folder(folder):
+        return context(
+            warn_once(
+                event,
+                "sdk-paths",
+                f"{PLUGIN}: global.json in {clean(str(file.parent))} may point dotnet at an SDK in a folder "
+                "(`paths`), or could not be read. dotnet was not started, because the program could come from that "
+                "folder, so C# files are not being formatted. Tell the user once; do not change that file "
+                "without asking.",
             )
         )
     if not keeps_encoding(path):

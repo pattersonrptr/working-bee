@@ -28,9 +28,12 @@ After each edit, without a permission prompt, the hook runs `dotnet csharpier fo
 telemetry off. `dotnet` is the first one on your PATH that is outside the project. If it takes more than 25 seconds, it
 is stopped together with the CSharpier it started (on Windows, with `taskkill`).
 
-A project's own tools and configs are code. The tool manifest picks the CSharpier version, and `global.json` can pick
-the SDK, even one inside the repository (through its `paths`, in .NET 10). Use this plugin only in repositories you
+A project's own tools and configs are code. The tool manifest picks the CSharpier version, among the ones you have
+restored, and `global.json` picks the SDK, among the ones you have installed. Use this plugin only in repositories you
 trust.
+
+From .NET 10 on, `global.json` can also name the folder of an SDK (`paths`), even one inside the repository. When the
+one `dotnet` would use could do so, the hook does not start `dotnet` and tells Claude once per session.
 
 `/csharp:test` builds the project and runs its tests, which is also the project's code, so every command goes through
 the normal permission prompt.
@@ -55,6 +58,8 @@ Per project, in `.claude/working-bee.json`:
 
 - Only CSharpier 1.x.
 - Only `.cs` files.
+- With `paths` in `global.json`, C# files are not formatted. The check is strict on purpose: the word `"paths"`
+  anywhere in that file, or a `\u` escape, stops it.
 - Files that are not UTF-8 (or UTF-16 with a byte order mark) are left alone: CSharpier would damage their accents.
 - A CSharpier installed globally is not used: the project did not choose it.
 - `dotnet format` is not used, because it loads the whole workspace after each edit.

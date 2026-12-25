@@ -301,7 +301,9 @@ PostToolUse hook for Edit and Write: CSharpier formats the C# file just changed,
    with one note per session: CSharpier would damage its accents.
 
 ``dotnet`` is looked up on PATH, and one that lives inside the project is never
-run. Its telemetry is turned off. Nothing is restored, installed or downloaded.
+run. If ``global.json`` could name the folder of an SDK (``paths``), ``dotnet``
+does not start, because the program would come from there: one note per session.
+Its telemetry is turned off. Nothing is restored, installed or downloaded.
 
 Settings: the ``"csharp"`` object in the project's ``.claude/working-bee.json``.
 ``format``: false turns the hook off. ``report``: false formats and hands
