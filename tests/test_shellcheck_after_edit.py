@@ -251,13 +251,13 @@ def test_editorconfig_in_a_folder_between_the_file_and_the_project_counts(projec
     assert target.read_text(encoding="utf-8") == FORMATTED
 
 
-def test_shfmt_gets_only_w_and_the_file(project, tools):
+def test_shfmt_gets_no_formatting_flag(project, tools):
     # any formatting flag makes shfmt ignore .editorconfig
     write(project / ".editorconfig", "[*]\nindent_size = 4\nswitch_case_indent = true\n")
     output(edit(project, write(project / "lib" / "a.sh"), tools))
     call = tools.calls[0]
     assert call["tool"] == "shfmt"
-    assert call["args"] == ["-w", "./lib/a.sh"]
+    assert call["args"] == ["-w", "--apply-ignore", "./lib/a.sh"]
     assert os.path.samefile(call["cwd"], project)
 
 
@@ -654,6 +654,15 @@ def test_real_shfmt_follows_editorconfig(project):
     target = write(project / "-a.sh", CASE)
     assert output(edit(project, target, AMBIENT)) == {}
     assert "\n   a)\n      echo hi\n" in target.read_text(encoding="utf-8")
+
+
+@real_shfmt
+@real_shellcheck
+def test_real_shfmt_leaves_an_ignored_script_alone(project):
+    write(project / ".editorconfig", "[*.sh]\nswitch_case_indent = true\n[generated/**]\nignore = true\n")
+    target = write(project / "generated" / "a.sh", CASE)
+    assert output(edit(project, target, AMBIENT)) == {}
+    assert target.read_text(encoding="utf-8") == CASE
 
 
 @real_shfmt
