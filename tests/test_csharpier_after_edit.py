@@ -699,11 +699,11 @@ CHILD = """\
 import subprocess, sys
 late = (
     "import sys, time\\n"
-    "open({log!r}, 'w').write('started')\\n"
+    "open(sys.argv[2], 'w').write('started')\\n"
     "time.sleep(5)\\n"
     "open(sys.argv[1], 'w').write('too late')\\n"
 )
-sys.exit(subprocess.run([sys.executable, "-c", late, sys.argv[-1]]).returncode)
+sys.exit(subprocess.run([sys.executable, "-c", late, sys.argv[-1], {log!r}]).returncode)
 # {stdout!r} {stderr!r} {code!r} {sleep!r} {rewrite!r}
 """
 
