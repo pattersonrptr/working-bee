@@ -119,7 +119,7 @@ PostToolUse hook for Edit and Write: shellcheck reports problems in the shell sc
 
 1. Only ``.sh`` and ``.bash`` files inside the project. A script whose first
    line names another interpreter (zsh, fish, python3...) is left alone.
-2. ``shfmt -w`` formats the file, only where the project declares shfmt: an
+2. ``shfmt -w --apply-ignore`` formats the file, only where the project declares shfmt: an
    ``.editorconfig`` between the file and the project root has a key that only
    shfmt reads (``switch_case_indent``, ``binary_next_line``...), or the
    setting ``format`` is true. ``indent_style`` alone does not count.

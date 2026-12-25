@@ -2,7 +2,7 @@
 
 1. Only ``.sh`` and ``.bash`` files inside the project. A script whose first
    line names another interpreter (zsh, fish, python3...) is left alone.
-2. ``shfmt -w`` formats the file, only where the project declares shfmt: an
+2. ``shfmt -w --apply-ignore`` formats the file, only where the project declares shfmt: an
    ``.editorconfig`` between the file and the project root has a key that only
    shfmt reads (``switch_case_indent``, ``binary_next_line``...), or the
    setting ``format`` is true. ``indent_style`` alone does not count.
@@ -211,8 +211,8 @@ def handle(event: dict[str, Any]) -> dict[str, Any] | None:
     shfmt_failure = None
     if declares_shfmt(root, path.parent) if conf["format"] is None else conf["format"]:
         if shfmt := find_tool("shfmt", root):
-            # only -w: any formatting flag makes shfmt ignore .editorconfig
-            result = run([shfmt, "-w", target], root)
+            # no formatting flag: any of them makes shfmt ignore .editorconfig
+            result = run([shfmt, "-w", "--apply-ignore", target], root)
             if isinstance(result, str):
                 notes.append(result)
             elif result.returncode != 0:
