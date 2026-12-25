@@ -136,7 +136,7 @@ covered by `tests/test_handoff_nudge.py`.
 
 | Date | Version | Where | Result |
 |---|---|---|---|
-| — | — | — | pending: no recorded run |
+| 2026-12-25 | 0.1.2 | a throwaway project with one test and plain python, headless (`claude -p`, Sonnet, Linux), with and without an allow rule for `python -m pytest` | 1: yes for plain python; uv, poetry and `.venv` not tried. 2: yes. 3 not covered (nothing failed). Without the rule, the tests did not run and it asked for approval |
 
 ## typescript: `/typescript:test`
 

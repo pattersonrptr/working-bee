@@ -21,6 +21,13 @@ It depends on `core`, which is installed with it.
 If ruff is not installed, Claude is told once per session and nothing else happens. The hook never installs
 anything and makes no network calls (no `uvx`).
 
+## What runs without asking you
+
+The hook runs ruff on the file just changed, without a permission prompt. `/python-backend:test` is different: it
+runs the project's code, so its commands go through the normal permission prompt. To stop being asked in a project
+you trust, allow its test command in `.claude/settings.json`, for example `Bash(uv run pytest:*)` (`/bootstrap`
+proposes the right one).
+
 ## Which ruff runs
 
 | `runner` | Command |

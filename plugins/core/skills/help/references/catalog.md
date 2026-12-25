@@ -34,7 +34,7 @@ Runs on its own (hooks):
 
 - `handoff_nudge.py`, on SessionStart (startup, resume, clear); UserPromptSubmit: Point Claude to the session handoff.
 
-## python-backend 0.1.1
+## python-backend 0.1.2
 
 The Python hat: ruff fixes and formats every Python file Claude edits; /test runs pytest with the project's own runner.
 

@@ -45,7 +45,7 @@ phase 7 is optional.
 | [`memory`](plugins/memory/) | `/memory:learn` (a mistake becomes a one-line rule), `/memory:gotcha`, `/memory:agents-md init\|audit\|update`, `/memory:session-handoff` (saves where a session stopped, resumes from there) | ✅ 0.2.0 |
 | [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: a new repository configured in minutes, with the plugins for its languages | ✅ 0.2.0 |
 | [`dev-workflow`](plugins/dev-workflow/) | planner, implementer, QA and reviewer subagents; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` runs slices in parallel background sessions | ✅ 0.3.0 |
-| [`python-backend`](plugins/python-backend/) | the Python hat: ruff after every edit, a test skill | ✅ 0.1.1 |
+| [`python-backend`](plugins/python-backend/) | the Python hat: ruff after every edit, a test skill | ✅ 0.1.2 |
 | [`shell`](plugins/shell/) | the shell hat: shellcheck after every edit, shfmt where the project declares it | ✅ 0.1.0 |
 | [`typescript`](plugins/typescript/) | the TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome after every edit, a test skill | ✅ 0.1.0 |
 | [`go`](plugins/go/) | the Go hat: gofmt after every edit, a test skill that never downloads modules without asking | ✅ 0.1.0 |
