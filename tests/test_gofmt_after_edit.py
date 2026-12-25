@@ -562,3 +562,30 @@ def test_skill_finds_the_module_and_never_downloads():
     assert re.search(r"\bask\b", body, re.I)
     for command in ("go get", "go mod download", "go mod tidy"):
         assert command in body  # named as things that need a yes first
+
+
+# --- the event's encoding
+
+
+def test_the_event_is_read_as_utf8_on_windows_too(project, fake):
+    """Python on Windows opens stdin as cp1252, where an accent in a path would turn into other characters."""
+    target = write(project / "a\u00e7\u00e3o.go", MESSY)
+    code = (
+        "import io, runpy, sys; sys.stdin = io.TextIOWrapper(sys.stdin.buffer, encoding='cp1252'); "
+        f"runpy.run_path({str(HOOK)!r}, run_name='__main__')"
+    )
+    event = {
+        "session_id": "test",
+        "cwd": str(project),
+        "tool_name": "Edit",
+        "tool_input": {"file_path": str(target)},
+    }
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code],
+        input=json.dumps(event, ensure_ascii=False).encode("utf-8"),
+        capture_output=True,
+        env={**clean_env(project), "PATH": str(fake)},
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert target.read_bytes() == CLEAN
