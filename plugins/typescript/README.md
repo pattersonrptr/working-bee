@@ -41,6 +41,27 @@ configuration files belong to the project and are code: they run with your right
 itself writes or changes, so allowing edits also allows running them. Use this plugin only in repositories you
 trust.
 
+To be asked before Claude edits one of those configuration files, add them to `core`'s `ask_paths`, in the
+project's `.claude/working-bee.json`:
+
+```json
+{
+  "core": {
+    "ask_paths": [
+      "**/eslint.config.*",
+      "**/.eslintrc*",
+      "**/prettier.config.*",
+      "**/.prettierrc*",
+      "**/biome.json*",
+      "**/.biome.json*"
+    ]
+  }
+}
+```
+
+This covers Claude's edit tools. It does not cover a configuration inside `package.json`, a local plugin that the
+configuration loads (add its path too), or a shell command that writes the file.
+
 ## Limits
 
 - Yarn Plug'n'Play is not supported: there is no `node_modules` to find the tools in.
