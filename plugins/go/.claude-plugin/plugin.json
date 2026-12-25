@@ -1,0 +1,14 @@
+{
+  "name": "go",
+  "version": "0.1.0",
+  "description": "The Go hat: gofmt formats every Go file Claude edits and syntax errors go straight back; /go:test runs the narrow test, go vet and the whole suite of the right module, without downloading anything.",
+  "author": {
+    "name": "Patterson Silva",
+    "url": "https://github.com/pattersonrptr"
+  },
+  "homepage": "https://github.com/pattersonrptr/working-bee",
+  "repository": "https://github.com/pattersonrptr/working-bee",
+  "license": "MIT",
+  "keywords": ["go", "golang", "gofmt", "go-vet", "formatter", "testing"],
+  "dependencies": ["core"]
+}

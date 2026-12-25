@@ -151,7 +151,7 @@ def brief(scan: p.Scanner) -> str:
 
 def main() -> int:
     try:
-        event = json.load(sys.stdin)
+        event = json.loads(sys.stdin.buffer.read())  # bytes: UTF-8, whatever encoding the system uses
         if not isinstance(event, dict):
             return 0
         root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or os.getcwd())

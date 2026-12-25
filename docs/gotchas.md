@@ -20,6 +20,11 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   Git Bash accepts it as long as it is quoted.
 - **`${user_config.KEY}` is an error inside a shell-form hook command** (docs, 2026-11-24). Read the environment
   variable `CLAUDE_PLUGIN_OPTION_KEY` instead.
+- **On Windows, a hook that reads text from `sys.stdin` can switch itself off** (verified 2026-12-24, with stdin in
+  cp1252 on Linux). The event is UTF-8, but Python opens a pipe in the system's encoding. A curly quote then raises
+  an error, the hook fails open, and the guard is silently off; an accent in a path turns into other characters and
+  the file is not found. Fix: `json.loads(sys.stdin.buffer.read())`. `tests/test_stdin_encoding.py` runs every
+  registered hook that way.
 - **Hook environment variables do not exist in the Bash tool** (docs, 2026-11-24). `CLAUDE_PLUGIN_ROOT` and friends
   are set for hook processes only.
 - **The Grep tool with no `path` searches the whole project** (2026-11-24). `guard_files` only sees the path
@@ -154,12 +159,50 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **A checklist that names a mechanism will be applied too widely** (2026-11-24). The audit suggested `ask_paths`
   (file paths) to guard a deploy command. Say exactly what each guard covers in the reference files.
 
+## JavaScript tools
+
+- **Prettier waits on stdin for ever when an option swallows the file name** (verified 2026-12-24). With no file
+  left on the command line it reads the code from stdin, and a hook that leaves stdin open hangs until its
+  timeout. Fix: start every tool with `stdin=subprocess.DEVNULL`.
+- **`--ignore-path` replaces Prettier's default ignore files** (verified 2026-12-24). Prettier 3 reads `.gitignore`
+  and `.prettierignore` from the current folder; pass the flag once and neither is read unless it is named too.
+  Prettier 2 keeps only the last `--ignore-path`. Fix: pass every ignore file, the nearest `.prettierignore` last.
+- **`tsc --noEmit` checks nothing in a solution-style project** (verified 2026-12-24, TypeScript 6.0). With
+  `"files": []` and `references` in `tsconfig.json` it exits 0 whatever the errors. Fix: `tsc -b --noEmit`, which
+  writes `.tsbuildinfo` files.
+- **`COREPACK_ENABLE_NETWORK=0` does not stop pnpm from downloading** (docs, 2026-12-24). pnpm fetches the version
+  the project declares by itself (`pmOnFail`, default `download`) and installs before `pnpm run` or `pnpm test`
+  when `node_modules` is stale (`verifyDepsBeforeRun`, default `install`). Fix: also set
+  `pnpm_config_pm_on_fail=error` and `pnpm_config_verify_deps_before_run=false`, and for pnpm 10
+  `npm_config_manage_package_manager_versions=false`.
+
 ## CI
 
 - **GitHub's `ubuntu-latest` (Ubuntu 26.04) has no Python 3.9** (2026-11-24): `setup-python` fails in seconds with
   "version '3.9' ... was not found". 3.9 is past end of life; the minimum is now 3.10.
 - **On a private repository, macOS runners use minutes 10x and Windows 2x.** The full matrix costs about 15 billed
   minutes per run; drop macOS from pull requests if the free quota gets tight.
+
+## Go
+
+- **`GOPROXY=off` alone does not stop every download** (verified 2026-12-24, Go 1.27.4). Modules that match
+  `GOPRIVATE` or `GONOPROXY` skip the proxy setting and are fetched directly from their repository. Add
+  `GONOPROXY=none`, as `/go:test` does.
+- **gofmt exits 2 for more than syntax errors** (verified 2026-12-24, Go 1.27.4). A panic and a rejected option exit 2
+  as well; only a position on stderr tells a syntax error apart, and a `//line` directive changes the name in it.
+  From stdin gofmt also accepts a fragment (no `package` line) and keeps the CRLF around it. The hook in
+  `plugins/go` handles both; `/go:test` finds the missing line.
+
+## Rust
+
+- **rustfmt turns CRLF into LF** (verified 2026-12-24, rustfmt 1.11.0), both on stdin and in place, so on a CRLF file
+  every line changes. The hook in `plugins/rust` puts the CRLF back when most lines had it.
+- **rustfmt exits 101 for an unterminated string, like a crash** (verified 2026-12-24, rustfmt 1.11.0). Other syntax
+  errors exit 1. Only an `error` line with a position on stderr tells a syntax error from a panic.
+- **rustfmt on stdin knows only the text it gets** (verified 2026-12-24, rustfmt 1.11.0). It does not see
+  `#[rustfmt::skip]` on the `mod` line in the parent file, reports a fragment made for `include!()` as a syntax error
+  ("expected item"), and drops a byte order mark. The hook in `plugins/rust` checks the direct parent, adds a hint to
+  the error and puts the mark back.
 
 ## Java
 

@@ -41,13 +41,17 @@ phase 7 is optional.
 
 | Plugin | What it gives you | Status |
 |---|---|---|
-| [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings`; `/core:help` says what every plugin does | ✅ 0.2.2 |
+| [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings`; `/core:help` says what every plugin does | ✅ 0.2.3 |
 | [`memory`](plugins/memory/) | `/memory:learn` (a mistake becomes a one-line rule), `/memory:gotcha`, `/memory:agents-md init\|audit\|update`, `/memory:session-handoff` (saves where a session stopped, resumes from there) | ✅ 0.2.0 |
 | [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: a new repository configured in minutes | ✅ 0.1.1 |
 | [`dev-workflow`](plugins/dev-workflow/) | planner, implementer, QA and reviewer subagents; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` runs slices in parallel background sessions | ✅ 0.3.0 |
-| [`python-backend`](plugins/python-backend/) | the Python hat: ruff after every edit, a test skill | ✅ 0.1.0 |
+| [`python-backend`](plugins/python-backend/) | the Python hat: ruff after every edit, a test skill | ✅ 0.1.1 |
+| [`shell`](plugins/shell/) | the shell hat: shellcheck after every edit, shfmt where the project declares it | ✅ 0.1.0 |
+| [`typescript`](plugins/typescript/) | the TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome after every edit, a test skill | ✅ 0.1.0 |
+| [`go`](plugins/go/) | the Go hat: gofmt after every edit, a test skill that never downloads modules without asking | ✅ 0.1.0 |
+| [`rust`](plugins/rust/) | the Rust hat: rustfmt after every edit, a test skill that never downloads crates without asking | ✅ 0.1.0 |
 | [`java`](plugins/java/) | the Java hat: a test skill for Maven and Gradle that works offline and asks before downloading | ✅ 0.1.0 |
-| [`privacy`](plugins/privacy/) | asks before sensitive terms, personal data or access keys leave through files, commits, pushes or `gh` | ✅ 0.3.0 |
+| [`privacy`](plugins/privacy/) | asks before sensitive terms, personal data or access keys leave through files, commits, pushes or `gh` | ✅ 0.3.1 |
 | [`fluency`](plugins/fluency/) | `/fluency:session-coach`: how you worked with Claude in a session, by the 4Ds of AI Fluency, with quotes and one thing to change | ✅ 0.1.1 |
 
 ![Claude Code runs /core:help and shows a table of tasks with the command for each, then what the hooks do on their own](docs/media/core-help.gif)

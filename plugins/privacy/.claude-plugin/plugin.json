@@ -1,6 +1,6 @@
 {
   "name": "privacy",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Asks before sensitive terms (people, teams, clients, internal codenames) or personal data (e-mails, phones, CPF, CNPJ, CEP, addresses, internal hosts, private IPs) or access keys leave through files, commits, pushes or published text. Only you can approve. The term lists stay outside the repository; /privacy:terms adds and suggests terms.",
   "author": {
     "name": "Patterson Silva",
