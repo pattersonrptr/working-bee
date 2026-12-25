@@ -117,3 +117,17 @@ Needs: core.
 Skills (you start them):
 
 - `/fluency:session-coach [path to a session exported with /export]`: Reviews how the user collaborated with the AI in a work session, through the 4Ds of AI Fluency (Delegation, Description, Discernment, Diligence). Each observation quotes the session as evidence, a D with no evidence is said to have none, and the review ends with one thing to do differently next session. Read-only.
+
+## typescript 0.1.0
+
+The TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome fixes and formats every file Claude edits; /test runs the tests with the project's package manager, then checks the types.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/typescript:test [test file or pattern; empty for the tests related to the change]`: Runs the project's JavaScript or TypeScript tests with its own package manager (npm, pnpm, yarn or bun), the narrowest relevant tests first and then the whole suite, then checks the types, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `format_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): The project's own ESLint, Prettier or Biome on the file just changed.

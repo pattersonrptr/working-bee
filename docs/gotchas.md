@@ -159,6 +159,23 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **A checklist that names a mechanism will be applied too widely** (2026-11-24). The audit suggested `ask_paths`
   (file paths) to guard a deploy command. Say exactly what each guard covers in the reference files.
 
+## JavaScript tools
+
+- **Prettier waits on stdin for ever when an option swallows the file name** (verified 2026-12-24). With no file
+  left on the command line it reads the code from stdin, and a hook that leaves stdin open hangs until its
+  timeout. Fix: start every tool with `stdin=subprocess.DEVNULL`.
+- **`--ignore-path` replaces Prettier's default ignore files** (verified 2026-12-24). Prettier 3 reads `.gitignore`
+  and `.prettierignore` from the current folder; pass the flag once and neither is read unless it is named too.
+  Prettier 2 keeps only the last `--ignore-path`. Fix: pass every ignore file, the nearest `.prettierignore` last.
+- **`tsc --noEmit` checks nothing in a solution-style project** (verified 2026-12-24, TypeScript 6.0). With
+  `"files": []` and `references` in `tsconfig.json` it exits 0 whatever the errors. Fix: `tsc -b --noEmit`, which
+  writes `.tsbuildinfo` files.
+- **`COREPACK_ENABLE_NETWORK=0` does not stop pnpm from downloading** (docs, 2026-12-24). pnpm fetches the version
+  the project declares by itself (`pmOnFail`, default `download`) and installs before `pnpm run` or `pnpm test`
+  when `node_modules` is stale (`verifyDepsBeforeRun`, default `install`). Fix: also set
+  `pnpm_config_pm_on_fail=error` and `pnpm_config_verify_deps_before_run=false`, and for pnpm 10
+  `npm_config_manage_package_manager_versions=false`.
+
 ## CI
 
 - **GitHub's `ubuntu-latest` (Ubuntu 26.04) has no Python 3.9** (2026-11-24): `setup-python` fails in seconds with
