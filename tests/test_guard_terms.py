@@ -290,6 +290,65 @@ def test_commit_all_checks_unstaged_tracked_changes(project):
     assert shell(project, "git commit --all -m wip").asked
 
 
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git add new.md && git commit -m x",
+        "git add . && git commit -m x && git push",
+        "git add -A 2>&1 | tail -1; git commit -m x",
+        "git add -- 'new.md' && git commit -m x",
+        "git add *.md && git commit -m x",
+        "git -c core.safecrlf=false stage new.md && git commit -m x",
+        "F=new.md; git add $F && git commit -m x",
+        "cd docs && git add ../new.md && git commit -m x",
+        "git ls-files -o | xargs git add && git commit -m x",
+    ],
+)
+def test_commit_checks_what_the_same_command_stages(project, command):
+    # the hook runs before the command, so nothing is staged yet
+    (project / "new.md").write_text(f"one\n{TERM}\n", encoding="utf-8")
+    result = shell(project, command)
+    assert result.asked and "new.md:2" in reason(result)
+
+
+def test_commit_checks_a_tracked_file_the_same_command_stages(project):
+    (project / "README.md").write_text(f"hello {TERM}\n", encoding="utf-8")
+    assert shell(project, "git add README.md && git commit -m x").asked
+    assert shell(project, "git add -u && git commit -m x").asked
+    assert shell(project, "git commit -m x README.md").asked
+    assert shell(project, "git commit -m 'one; two' -- README.md").asked
+    message = "x\n\nCo-Authored-By: Claude <noreply@anthropic.com>"
+    assert shell(project, f'git commit -m "{message}" README.md').asked
+
+
+def test_powershell_paths_are_checked_too(project):
+    (project / "docs").mkdir()
+    (project / "docs" / "new.md").write_text(f"{TERM}\n", encoding="utf-8")
+    assert shell(project, r"git add .\docs\new.md; git commit -m x", tool="PowerShell").asked
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "git add clean.md && git commit -m x",
+        "git add clean.md && git commit -m 'please add new.md; later'",
+        "git add new.md",  # stays local until a commit
+        "git commit -m x",
+    ],
+)
+def test_findings_in_files_the_command_does_not_stage_pass(project, command):
+    (project / "clean.md").write_text("one\n", encoding="utf-8")
+    (project / "new.md").write_text(f"{TERM}\n", encoding="utf-8")
+    assert shell(project, command).allowed
+
+
+def test_staging_everything_skips_ignored_and_binary_files(project):
+    (project / ".gitignore").write_text("local.md\n", encoding="utf-8")
+    (project / "local.md").write_text(f"{TERM}\n", encoding="utf-8")
+    (project / "blob.bin").write_bytes(b"\0" + TERM.encode())
+    assert shell(project, "git add . && git commit -m x").allowed
+
+
 def test_push_checks_commits_not_on_any_remote(project, tmp_path):
     remote = tmp_path / "remote.git"
     git(tmp_path, "init", "-q", "--bare", str(remote))

@@ -54,7 +54,7 @@ prontas; a fase 7 é opcional.
 | [`rust`](plugins/rust/) | para projetos Rust: rustfmt depois de cada edição e uma skill de testes que nunca baixa crates sem perguntar | ✅ 0.1.0 |
 | [`java`](plugins/java/) | para projetos Java: uma skill de testes para Maven e Gradle que trabalha offline e pergunta antes de baixar qualquer coisa | ✅ 0.1.0 |
 | [`csharp`](plugins/csharp/) | para projetos C#: CSharpier depois de cada edição, quando o projeto o declara, e uma skill de testes que nunca restaura pacotes sem perguntar | ✅ 0.1.0 |
-| [`privacy`](plugins/privacy/) | pergunta antes que termos sensíveis, dados pessoais ou chaves de acesso saiam em arquivos, commits, pushes ou pelo `gh` | ✅ 0.3.1 |
+| [`privacy`](plugins/privacy/) | pergunta antes que termos sensíveis, dados pessoais ou chaves de acesso saiam em arquivos, commits, pushes ou pelo `gh` | ✅ 0.3.2 |
 | [`fluency`](plugins/fluency/) | `/fluency:session-coach`: como você trabalhou com o Claude na sessão, pelos 4Ds do AI Fluency, com citações e uma coisa para mudar | ✅ 0.1.1 |
 
 ![O Claude Code roda /core:help e mostra uma tabela de tarefas com o comando de cada uma, e depois o que os hooks fazem sozinhos](docs/media/core-help.gif)

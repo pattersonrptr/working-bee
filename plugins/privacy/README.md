@@ -34,7 +34,7 @@ It depends on `core`, which is installed with it. It works with no setup: the de
 | When | What is checked |
 |---|---|
 | `Write`, `Edit`, `MultiEdit`, `NotebookEdit` | the new text and the path. An edit that keeps something already in the file passes. |
-| `git commit` | staged changes (with `-a`/`--all`, tracked changes too) and the message |
+| `git commit` | staged changes (with `-a`/`--all`, tracked changes too), the files the same command stages (`git add x && git commit`) and the message |
 | `git push` | diffs and messages of commits that are on no remote yet |
 | `gh`, `curl`, `wget`, `Invoke-WebRequest`, `Invoke-RestMethod` | the command text: PR bodies, issue comments, payloads |
 | session start | how many terms are loaded and which detectors are on, never which terms |
@@ -82,7 +82,9 @@ turns all detectors off for you, everywhere.
   services. A key that was already pushed must be revoked: removing it from the file is not enough.
 - Names in prose that no list knows are not found. `/privacy:terms suggest` helps build the list.
 - `git push` checks the current branch's unpushed commits, not other refs named in the command.
-- Writes by programs Claude runs surface at `git commit`, not when they happen.
+- Writes by programs Claude runs surface at `git commit`, not when they happen. A file that the committing command
+  itself creates (`./generate.sh && git add . && git commit`) does not exist yet when the hook looks: it surfaces at
+  the next `git push`, if that is a separate command. So does a new file over 1 MB, or one forced past `.gitignore`.
 - With no one to ask (`claude -p`), a finding stops the call.
 
 For commits made outside Claude, add the pre-commit check: `/bootstrap` offers it.

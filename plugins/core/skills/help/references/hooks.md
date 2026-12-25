@@ -162,7 +162,9 @@ Events:
 - PreToolUse on Write/Edit/MultiEdit/NotebookEdit: text that adds a finding
   (an edit that keeps one already there passes, so old files stay editable).
 - PreToolUse on Bash/PowerShell: ``git commit`` checks the staged changes
-  (``-a`` adds the tracked ones) and the command, which holds the message;
+  (``-a`` adds the tracked ones), the files the same command is about to
+  stage (``git add x && git commit``: the hook runs before both) and the
+  command, which holds the message;
   ``git push`` checks the commits on no remote yet; ``gh``, ``curl`` and
   ``wget`` check the command text, which is what they would publish.
 - SessionStart: how many terms are loaded and which detectors are on, never
