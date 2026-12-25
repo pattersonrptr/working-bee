@@ -45,7 +45,7 @@ prontas; a fase 7 é opcional.
 |---|---|---|
 | [`core`](plugins/core/) | Proteções para git, terminal e arquivos com segredos; um resumo no início da sessão; o estado do git preservado na compactação; `/core:audit-settings`; `/core:help` explica o que cada plugin faz | ✅ 0.2.3 |
 | [`memory`](plugins/memory/) | `/memory:learn` (um erro vira uma regra de uma linha), `/memory:gotcha`, `/memory:agents-md init\|audit\|update`, `/memory:session-handoff` (salva onde a sessão parou e retoma dali) | ✅ 0.2.0 |
-| [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: um repositório novo configurado em minutos | ✅ 0.1.1 |
+| [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: um repositório novo configurado em minutos, com os plugins das linguagens dele | ✅ 0.2.0 |
 | [`dev-workflow`](plugins/dev-workflow/) | subagentes de planejamento, implementação, QA e revisão; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` toca várias fatias em sessões paralelas em segundo plano | ✅ 0.3.0 |
 | [`python-backend`](plugins/python-backend/) | para projetos Python: ruff depois de cada edição e uma skill de testes | ✅ 0.1.1 |
 | [`shell`](plugins/shell/) | para scripts de shell: shellcheck depois de cada edição e shfmt onde o projeto o declara | ✅ 0.1.0 |
@@ -93,15 +93,22 @@ quando uma skill ou um agente roda.
 | Plugin | Tokens em toda sessão |
 |---|---|
 | `core` | ~270 |
-| `memory` | ~530 (estimado) |
+| `memory` | ~590 |
 | `python-backend` | ~120 |
+| `typescript` | ~150 |
+| `shell` | 0 |
+| `go` | ~120 |
+| `rust` | ~140 |
+| `java` | ~150 |
+| `csharp` | ~130 |
 | `privacy` | ~170 |
 | `bootstrap` | ~240 |
 | `dev-workflow` | ~1,8 mil |
-| `fluency` | ~140 (estimado) |
+| `fluency` | ~220 |
 
-Os sete juntos somam cerca de 3,3 mil tokens por sessão, mais uns 100 de texto dos hooks. O `dev-workflow` é a maior
-parte: ative só onde você planeja e revisa. O custo de cada execução e como tudo foi medido estão no
+Um projeto só precisa dos plugins das suas linguagens, e cada um custa no máximo 150 tokens por sessão. Os treze
+juntos somam cerca de 4,1 mil, mais uns 100 de texto dos hooks. O `dev-workflow` é a maior parte: ative só onde você
+planeja e revisa. O custo de cada execução e como tudo foi medido estão no
 [README em inglês](README.md#token-cost).
 
 ## Desenvolvimento

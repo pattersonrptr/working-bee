@@ -43,7 +43,7 @@ phase 7 is optional.
 |---|---|---|
 | [`core`](plugins/core/) | Guardrails for git, shell and secret files; a session brief; git facts kept across compaction; `/core:audit-settings`; `/core:help` says what every plugin does | ✅ 0.2.3 |
 | [`memory`](plugins/memory/) | `/memory:learn` (a mistake becomes a one-line rule), `/memory:gotcha`, `/memory:agents-md init\|audit\|update`, `/memory:session-handoff` (saves where a session stopped, resumes from there) | ✅ 0.2.0 |
-| [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: a new repository configured in minutes | ✅ 0.1.1 |
+| [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: a new repository configured in minutes, with the plugins for its languages | ✅ 0.2.0 |
 | [`dev-workflow`](plugins/dev-workflow/) | planner, implementer, QA and reviewer subagents; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` runs slices in parallel background sessions | ✅ 0.3.0 |
 | [`python-backend`](plugins/python-backend/) | the Python hat: ruff after every edit, a test skill | ✅ 0.1.1 |
 | [`shell`](plugins/shell/) | the shell hat: shellcheck after every edit, shfmt where the project declares it | ✅ 0.1.0 |
@@ -85,21 +85,28 @@ has a test that must block and one that must pass. What gets an eval, and why:
 ## Token cost
 
 Every enabled plugin puts its skill and agent descriptions in every session; the full text loads only when a skill
-or agent runs. Measured with `claude plugin details <name>@working-bee` (CLI 2.1.341, 2026-12-09); hook output
-measured by running the hooks; `/core:help` (core 0.2.0) estimated from its size at the same rate.
+or agent runs. Measured with `claude plugin details` (CLI 2.1.358, 2026-12-25). Hook output was measured by running
+the hooks (2026-12-09); the files a skill reads are estimated from their size.
 
 | Plugin (tokens) | Every session | Each time it runs | Hook text |
 |---|---|---|---|
-| `core` | ~270 | `/core:audit-settings` ~540; `/core:help` ~3k (it reads the catalog), ~4.5k for a plugin in depth | session brief ~60 per session; git facts ~160 per compaction; a guard adds a line only when it blocks or asks |
-| `memory` | ~530 (estimated with `/session-handoff`) | ~620 to ~930 per skill | ~25 per session where a handoff file exists; ~50 on a wrap-up prompt |
+| `core` | ~270 | `/core:audit-settings` ~500; `/core:help` ~4.6k (it reads the catalog), more for a plugin in depth | session brief ~60 per session; git facts ~160 per compaction; a guard adds a line only when it blocks or asks |
+| `memory` | ~590 | ~610 to ~1.2k per skill | ~25 per session where a handoff file exists; ~50 on a wrap-up prompt |
 | `python-backend` | ~120 | `/python-backend:test` ~520 | a few lines only when ruff leaves problems it cannot fix, fails, or is missing |
-| `privacy` | ~170 | `/privacy:terms` ~800 | ~40 per session; a line only when it asks |
+| `typescript` | ~150 | `/typescript:test` ~1.2k | up to 20 lines per tool only when errors are left; a note when a tool fails or is missing |
+| `shell` | 0 | no skill | up to 20 lines only when shellcheck finds something; a note when a tool fails or is missing |
+| `go` | ~120 | `/go:test` ~1.2k | up to 20 lines only on a syntax error; a note when gofmt fails or is missing |
+| `rust` | ~140 | `/rust:test` ~1.4k | up to 20 lines only on a syntax error; a note when rustfmt fails or is missing |
+| `java` | ~150 | `/java:test` ~2.2k | none |
+| `csharp` | ~130 | `/csharp:test` ~1.1k | up to 20 lines only on a syntax error; a note when CSharpier cannot run |
+| `privacy` | ~170 | `/privacy:terms` ~810 | ~40 per session; a line only when it asks |
 | `bootstrap` | ~240 | `/bootstrap` ~1.7k | none |
-| `dev-workflow` | ~1.8k | ~640 to ~1.1k per skill, ~490 to ~700 per subagent | none |
-| `fluency` | ~140 (estimated) | `/fluency:session-coach` ~1.6k (estimated), plus the exported file when one is given | none |
+| `dev-workflow` | ~1.8k | ~730 to ~1.2k per skill, ~490 to ~690 per subagent | none |
+| `fluency` | ~220 | `/fluency:session-coach` ~1.9k with its reference, plus the exported file when one is given | none |
 
-All seven together: about 3.3k tokens in every session, plus ~100 of hook text. `dev-workflow` is most of it (6
-skills and 8 agents); enable it only where you plan and review. A `/review` also starts four subagents, each with
+A project needs only the hats for its languages, and each one costs 150 tokens or less per session. All thirteen
+together: about 4.1k tokens in every session, plus ~100 of hook text. `dev-workflow` is the largest part (6 skills
+and 8 agents); enable it only where you plan and review. A `/review` also starts four subagents, each with
 its own context, so it costs more than its line suggests (2 to 3 times a plain review, see its
 [evals](plugins/dev-workflow/evals/README.md)).
 

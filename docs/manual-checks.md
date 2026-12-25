@@ -31,6 +31,7 @@ subprocess tests in `tests/`.
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-11-24 | 0.1.0 | an empty repository; a repository with `CLAUDE.md` and no `AGENTS.md` | yes to 1–3 (rules migrated, none lost); 4 not recorded |
+| 2026-12-25 | 0.2.0 | a throwaway repository with TypeScript, Go, Java, C# and shell files, headless (`claude -p`, Sonnet, Linux), told to show the plan and write nothing | 1: it found the five stacks and showed its questions. 2: the settings it showed had the five hats and no allow rule for Go, Java or C#; nothing was written. 3 and 4 not covered |
 
 ## memory: `/memory:agents-md`
 

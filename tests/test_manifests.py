@@ -216,3 +216,38 @@ def test_bootstrap_assets_mentioned_in_the_skill_exist():
     text = (BOOTSTRAP / "SKILL.md").read_text(encoding="utf-8")
     for asset in re.findall(r"`(assets/[^`]+)`", text):
         assert (BOOTSTRAP / asset).is_file(), f"SKILL.md names a missing asset: {asset}"
+
+
+STACKS = (BOOTSTRAP / "references" / "stacks.md").read_text(encoding="utf-8")
+STACK_ROWS = [
+    [cell.strip() for cell in line.strip("|").split("|")]
+    for line in STACKS.splitlines()
+    if line.startswith("|") and not line.startswith(("|---", "| Signal"))
+]
+
+
+def test_bootstrap_can_suggest_every_hat():
+    # a new plugin must get a row here, or a place in this list
+    not_hats = {"core", "memory", "bootstrap", "dev-workflow", "fluency"}
+    hats = {e["name"] for e in ENTRIES} - not_hats
+    assert {hat for hat in hats if f"`{hat}`" not in STACKS} == set()
+
+
+def test_bootstrap_suggests_only_hats_that_exist():
+    names = {e["name"] for e in ENTRIES}
+    for _, stack, hat, _ in STACK_ROWS:
+        if not hat.startswith("none"):
+            assert hat.strip("`") in names, f"{stack}: {hat}"
+
+
+@pytest.mark.parametrize("hat", ["go", "rust", "java", "csharp"])
+def test_bootstrap_allows_no_command_that_could_download_without_a_question(hat):
+    # these test skills ask before a download; an allow rule for the bare command would skip that question
+    rows = [row for row in STACK_ROWS if row[2] == f"`{hat}`"]
+    assert len(rows) == 1
+    assert "Bash(" not in rows[0][3]
+
+
+def test_bootstrap_still_allows_the_python_tests():
+    (python,) = [row for row in STACK_ROWS if row[2] == "`python-backend`"]
+    assert "Bash(uv run pytest:*)" in python[3]

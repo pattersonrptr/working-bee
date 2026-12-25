@@ -66,6 +66,11 @@ correction", "said there is no evidence for Diligence"). The baseline means some
 tends to find something for every D and to end with a list. Real use reviews the session in context, which no
 fixture reproduces, so that path is a manual check.
 
+### Update 2026-12-25: the language hats
+
+The test skills of `typescript`, `go`, `rust`, `java` and `csharp` stay **manual**, like `python-backend:test`: they
+depend on the toolchains and package caches of the machine. The hooks, `shell`'s included, are covered by tests.
+
 ## Consequences
 
 - Phase 6's README numbers cover four skills, not the whole marketplace. The README says so, and links this ADR
