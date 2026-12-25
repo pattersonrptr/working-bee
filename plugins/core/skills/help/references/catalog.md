@@ -131,3 +131,17 @@ Skills (you start them):
 Runs on its own (hooks):
 
 - `format_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): The project's own ESLint, Prettier or Biome on the file just changed.
+
+## go 0.1.0
+
+The Go hat: gofmt formats every Go file Claude edits; /go:test runs the narrow test, go vet and the whole suite of the right module, without downloading anything.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/go:test [package path or -run expression; empty for the tests related to the change]`: Runs the Go tests of the module that changed, the narrowest relevant test first, then go vet, then the whole module, without downloading anything, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `gofmt_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Gofmt formats the Go file just changed.

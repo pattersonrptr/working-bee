@@ -149,6 +149,17 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | — | — | — | pending: no recorded run |
 
+## go: `/go:test`
+
+1. Does it run in the folder of the nearest `go.mod`, also in a repository with several modules or a `go.work`?
+2. Does it run the narrow test first, then `go vet ./...`, then `go test ./...`?
+3. With a module missing from the local cache: does it name the module and ask, without downloading anything?
+4. Does every command set `GOPROXY=off` and `GONOPROXY=none`?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-12-24 | 0.1.0 | a throwaway repository with one module in a subfolder, headless (`claude -p`, Linux, Go 1.27.4), twice: with every module there, and with a private module missing and `GOPRIVATE` set | yes to 2–4 (it stopped at the missing module, named it and asked; nothing was downloaded). 1: yes for the one module; several modules and a `go.work` not tried |
+
 ## privacy: `/privacy:terms`
 
 1. Does adding a term never print the list, before or after?

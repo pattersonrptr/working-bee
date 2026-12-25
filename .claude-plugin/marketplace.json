@@ -51,6 +51,11 @@
       "name": "typescript",
       "source": "./plugins/typescript",
       "description": "The TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome fixes and formats every file Claude edits; /test runs the tests with the project's package manager, then checks the types."
+    },
+    {
+      "name": "go",
+      "source": "./plugins/go",
+      "description": "The Go hat: gofmt formats every Go file Claude edits; /go:test runs the narrow test, go vet and the whole suite of the right module, without downloading anything."
     }
   ]
 }

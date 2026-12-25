@@ -183,6 +183,16 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **On a private repository, macOS runners use minutes 10x and Windows 2x.** The full matrix costs about 15 billed
   minutes per run; drop macOS from pull requests if the free quota gets tight.
 
+## Go
+
+- **`GOPROXY=off` alone does not stop every download** (verified 2026-12-24, Go 1.27.4). Modules that match
+  `GOPRIVATE` or `GONOPROXY` skip the proxy setting and are fetched directly from their repository. Add
+  `GONOPROXY=none`, as `/go:test` does.
+- **gofmt exits 2 for more than syntax errors** (verified 2026-12-24, Go 1.27.4). A panic and a rejected option exit 2
+  as well; only a position on stderr tells a syntax error apart, and a `//line` directive changes the name in it.
+  From stdin gofmt also accepts a fragment (no `package` line) and keeps the CRLF around it. The hook in
+  `plugins/go` handles both; `/go:test` finds the missing line.
+
 ## Windows and git
 
 - **A CRLF in a shell script breaks bash** (`$'\r': command not found`). This machine has `core.autocrlf=true`;
