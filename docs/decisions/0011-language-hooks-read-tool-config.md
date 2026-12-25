@@ -24,8 +24,9 @@ These files are data. The hook takes from them only what it needs to choose the 
 command written in them, and never copies their text into what it tells Claude. Each plugin's README lists what its
 hook reads.
 
-A lookup may go above the project root only where the tool itself does and ignoring it would be unsafe, such as
-`rust-toolchain.toml`.
+A lookup may go above the project root only where the tool itself does, and ignoring it would be unsafe
+(`rust-toolchain.toml` can choose the program that runs) or give a wrong result (the edition in the `Cargo.toml` of
+the workspace).
 
 ## Rejected
 
