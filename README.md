@@ -52,7 +52,7 @@ phase 7 is optional.
 | [`rust`](plugins/rust/) | the Rust hat: rustfmt after every edit, a test skill that never downloads crates without asking | ✅ 0.1.0 |
 | [`java`](plugins/java/) | the Java hat: a test skill for Maven and Gradle that works offline and asks before downloading | ✅ 0.1.0 |
 | [`csharp`](plugins/csharp/) | the C# hat: CSharpier after every edit where the project declares it, a test skill that never restores packages without asking | ✅ 0.1.0 |
-| [`privacy`](plugins/privacy/) | asks before sensitive terms, personal data or access keys leave through files, commits, pushes or `gh` | ✅ 0.3.2 |
+| [`privacy`](plugins/privacy/) | asks before sensitive terms, personal data or access keys leave through files, commits, pushes or `gh` | ✅ 0.3.3 |
 | [`fluency`](plugins/fluency/) | `/fluency:session-coach`: how you worked with Claude in a session, by the 4Ds of AI Fluency, with quotes and one thing to change | ✅ 0.1.1 |
 
 ![Claude Code runs /core:help and shows a table of tasks with the command for each, then what the hooks do on their own](docs/media/core-help.gif)

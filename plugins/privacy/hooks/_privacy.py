@@ -160,7 +160,7 @@ HOST = re.compile(  # not right after a dot or slash: .env.local is a file, not 
     r"(?<![\w./-])(?:[A-Za-z0-9-]+\.)+(?i:local|internal|corp|intranet|lan|localdomain|home\.arpa)(?![\w-]|\.[\w-])"
 )
 PRIVATE_IP = re.compile(
-    r"(?<![\d.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?![\d.]|\.\d)"
+    r"(?<![\d.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?!\d|\.\d)"
 )
 
 SECRET = re.compile(  # the prefixes that GitHub, Anthropic, OpenAI, AWS, Slack and Google give their keys
