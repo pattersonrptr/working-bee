@@ -249,14 +249,16 @@ def test_bootstrap_allows_no_command_that_could_download_without_a_question(hat)
 
 
 UV_TEST = "uv run --no-sync --no-python-downloads python -m pytest"
+POETRY_TEST = "poetry run python -m pytest"  # a bare "pytest" can come from PATH, outside the project
 
 
-def test_bootstrap_still_allows_the_python_tests():
+@pytest.mark.parametrize(("lock", "command"), [("uv.lock", UV_TEST), ("poetry.lock", POETRY_TEST)])
+def test_bootstrap_still_allows_the_python_tests(lock, command):
     # the same command as the skill, or the allow rule would not match it
     (python,) = [row for row in STACK_ROWS if row[2] == "`python-backend`"]
     skill = (ROOT / "plugins/python-backend/skills/test/SKILL.md").read_text(encoding="utf-8")
-    assert f"`Bash({UV_TEST}:*)`" in python[3]
-    assert f"| `uv.lock` | `{UV_TEST}` |" in skill
+    assert f"`Bash({command}:*)`" in python[3]
+    assert f"| `{lock}` | `{command}` |" in skill
 
 
 @pytest.mark.parametrize(

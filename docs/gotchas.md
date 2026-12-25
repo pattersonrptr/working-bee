@@ -193,6 +193,7 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **`poetry run pytest` can run a pytest from outside the project** (verified 2026-12-25, Poetry 2.5.1). With no
   environment it creates an empty one without a question, does not find `pytest` there and takes the one on `PATH`.
   `poetry run python -m pytest` creates the environment too, but then fails with "No module named pytest".
+  `poetry env info --path` says whether there is one and creates nothing.
 
 ## CI
 
