@@ -66,6 +66,11 @@
       "name": "java",
       "source": "./plugins/java",
       "description": "The Java hat: /java:test runs the narrow test, the whole suite and the project's Spotless check with its own Maven or Gradle, offline first, and asks before anything is downloaded."
+    },
+    {
+      "name": "csharp",
+      "source": "./plugins/csharp",
+      "description": "The C# hat: the CSharpier a project declares formats every C# file Claude edits; /csharp:test runs the narrow test, then the whole solution, without restoring anything unasked."
     }
   ]
 }

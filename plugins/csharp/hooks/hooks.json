@@ -1,0 +1,17 @@
+{
+  "description": "working-bee csharp: CSharpier formats each C# file Claude edits, where the project declares it, and hands back syntax errors.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" csharpier_after_edit.py",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
