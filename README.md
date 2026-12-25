@@ -49,6 +49,7 @@ phase 7 is optional.
 | [`shell`](plugins/shell/) | the shell hat: shellcheck after every edit, shfmt where the project declares it | ✅ 0.1.0 |
 | [`typescript`](plugins/typescript/) | the TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome after every edit, a test skill | ✅ 0.1.0 |
 | [`go`](plugins/go/) | the Go hat: gofmt after every edit, a test skill that never downloads modules without asking | ✅ 0.1.0 |
+| [`rust`](plugins/rust/) | the Rust hat: rustfmt after every edit, a test skill that never downloads crates without asking | ✅ 0.1.0 |
 | [`privacy`](plugins/privacy/) | asks before sensitive terms, personal data or access keys leave through files, commits, pushes or `gh` | ✅ 0.3.1 |
 | [`fluency`](plugins/fluency/) | `/fluency:session-coach`: how you worked with Claude in a session, by the 4Ds of AI Fluency, with quotes and one thing to change | ✅ 0.1.1 |
 

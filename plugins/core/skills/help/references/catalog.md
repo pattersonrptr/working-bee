@@ -145,3 +145,17 @@ Skills (you start them):
 Runs on its own (hooks):
 
 - `gofmt_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Gofmt formats the Go file just changed.
+
+## rust 0.1.0
+
+The Rust hat: rustfmt formats every Rust file Claude edits; /rust:test runs the narrow test, the whole workspace and clippy with the CI's flags, without downloading anything.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/rust:test [crate or test name; empty for the tests related to the change]`: Runs the Rust tests of the crate that changed, the narrowest relevant test first, then the whole workspace, then clippy with the flags the project's CI uses, without downloading anything, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `rustfmt_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Rustfmt formats the Rust file just changed.

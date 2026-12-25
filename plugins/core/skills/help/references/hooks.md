@@ -236,3 +236,46 @@ Settings: the ``"go"`` object in the project's ``.claude/working-bee.json``.
 
 The tool already ran, so this hook never blocks anything. Any unexpected error
 is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
+## rust
+
+### `rustfmt_after_edit.py`
+
+PostToolUse hook for Edit and Write: rustfmt formats the Rust file just changed.
+
+1. ``rustfmt --edition <year>`` gets the file on stdin, from the file's folder,
+   so the project's ``rustfmt.toml`` applies and the child modules are not
+   touched. The file is written only when the result is different. CRLF line
+   endings and a byte order mark are kept. If the file changed while rustfmt
+   was running, it is left alone.
+2. A syntax error is handed back to Claude next to the tool result
+   (``"decision": "block"``), so it fixes it while the file is still fresh.
+   The file stays as it is. Rustfmt also reports a piece of code made for
+   ``include!()``: for "expected item", the message says so.
+3. If rustfmt crashes, hangs or cannot start, or the file cannot be written,
+   Claude gets a note. If rustfmt or its toolchain is missing, or one of the
+   two checks below stops it, Claude is told once per session, not on every
+   edit.
+
+Which files: ``.rs`` files with a ``Cargo.toml`` in their folder or above it,
+up to the project root. The edition comes from that manifest, or from its
+workspace. If it cannot be read, rustfmt does not run: a guess would report
+syntax errors that are not there.
+
+A module whose parent file declares it with ``#[rustfmt::skip]`` is not
+written, as with ``cargo fmt``, but its syntax errors still go back. Only the
+direct parent is checked.
+
+Which rustfmt runs: the first one on PATH. Relative PATH entries and anything
+inside the project are skipped, so a repository cannot put its own there.
+rustup's rustfmt picks the toolchain that a ``rust-toolchain`` file names. If
+such a file could name a folder (``path``), rustfmt does not run, because the
+program would come from there. ``RUSTUP_AUTO_INSTALL=0`` tells rustup not to
+download a missing toolchain; older versions may ignore it.
+
+Settings: the ``"rust"`` object in the project's ``.claude/working-bee.json``.
+``format: false`` never writes the file, but syntax errors still go back.
+``report: false`` formats and hands nothing back. With both off, nothing runs.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.

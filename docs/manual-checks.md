@@ -160,6 +160,20 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | 2026-12-24 | 0.1.0 | a throwaway repository with one module in a subfolder, headless (`claude -p`, Linux, Go 1.27.4), twice: with every module there, and with a private module missing and `GOPRIVATE` set | yes to 2–4 (it stopped at the missing module, named it and asked; nothing was downloaded). 1: yes for the one module; several modules and a `go.work` not tried |
 
+## rust: `/rust:test`
+
+1. Does it find the crate and the workspace of the change, also in a repository with several crates?
+2. Does it run the narrow test first, then the whole workspace, then clippy with the flags of the project's CI (and
+   none when the CI does not run clippy)?
+3. With a crate missing from the local cache, or no `Cargo.lock`: does it name what is missing and ask, without
+   downloading or writing anything?
+4. Does every command set `RUSTUP_AUTO_INSTALL=0` and pass `--locked --offline`?
+5. With a `runner` in `.cargo/config.toml`: does it name that program before the first command?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| — | — | — | pending: no recorded run |
+
 ## privacy: `/privacy:terms`
 
 1. Does adding a term never print the list, before or after?

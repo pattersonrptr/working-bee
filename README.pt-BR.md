@@ -51,6 +51,7 @@ prontas; a fase 7 é opcional.
 | [`shell`](plugins/shell/) | para scripts de shell: shellcheck depois de cada edição e shfmt onde o projeto o declara | ✅ 0.1.0 |
 | [`typescript`](plugins/typescript/) | para projetos TypeScript e JavaScript: o ESLint, o Prettier ou o Biome do próprio projeto depois de cada edição e uma skill de testes | ✅ 0.1.0 |
 | [`go`](plugins/go/) | para projetos Go: gofmt depois de cada edição e uma skill de testes que nunca baixa módulos sem perguntar | ✅ 0.1.0 |
+| [`rust`](plugins/rust/) | para projetos Rust: rustfmt depois de cada edição e uma skill de testes que nunca baixa crates sem perguntar | ✅ 0.1.0 |
 | [`privacy`](plugins/privacy/) | pergunta antes que termos sensíveis, dados pessoais ou chaves de acesso saiam em arquivos, commits, pushes ou pelo `gh` | ✅ 0.3.1 |
 | [`fluency`](plugins/fluency/) | `/fluency:session-coach`: como você trabalhou com o Claude na sessão, pelos 4Ds do AI Fluency, com citações e uma coisa para mudar | ✅ 0.1.1 |
 

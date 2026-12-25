@@ -56,6 +56,11 @@
       "name": "go",
       "source": "./plugins/go",
       "description": "The Go hat: gofmt formats every Go file Claude edits; /go:test runs the narrow test, go vet and the whole suite of the right module, without downloading anything."
+    },
+    {
+      "name": "rust",
+      "source": "./plugins/rust",
+      "description": "The Rust hat: rustfmt formats every Rust file Claude edits; /rust:test runs the narrow test, the whole workspace and clippy with the CI's flags, without downloading anything."
     }
   ]
 }

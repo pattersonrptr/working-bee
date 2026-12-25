@@ -193,6 +193,17 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   From stdin gofmt also accepts a fragment (no `package` line) and keeps the CRLF around it. The hook in
   `plugins/go` handles both; `/go:test` finds the missing line.
 
+## Rust
+
+- **rustfmt turns CRLF into LF** (verified 2026-12-24, rustfmt 1.11.0), both on stdin and in place, so on a CRLF file
+  every line changes. The hook in `plugins/rust` puts the CRLF back when most lines had it.
+- **rustfmt exits 101 for an unterminated string, like a crash** (verified 2026-12-24, rustfmt 1.11.0). Other syntax
+  errors exit 1. Only an `error` line with a position on stderr tells a syntax error from a panic.
+- **rustfmt on stdin knows only the text it gets** (verified 2026-12-24, rustfmt 1.11.0). It does not see
+  `#[rustfmt::skip]` on the `mod` line in the parent file, reports a fragment made for `include!()` as a syntax error
+  ("expected item"), and drops a byte order mark. The hook in `plugins/rust` checks the direct parent, adds a hint to
+  the error and puts the mark back.
+
 ## Windows and git
 
 - **A CRLF in a shell script breaks bash** (`$'\r': command not found`). This machine has `core.autocrlf=true`;
