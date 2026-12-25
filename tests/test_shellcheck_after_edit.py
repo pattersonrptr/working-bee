@@ -719,3 +719,31 @@ def test_real_shellcheck_does_not_block_a_valid_shebang(project, shebang):
     out = output(edit(project, write(project / "b.sh", f"{shebang}\ncd /tmp\n"), AMBIENT))
     assert "2:1" in out["reason"] and "SC2164" in out["reason"]
     assert "1:1" not in out["reason"]
+
+
+# --- the event's encoding
+
+
+def test_the_event_is_read_as_utf8_on_windows_too(project, tools):
+    """Python on Windows opens stdin as cp1252, where an accent in a path would turn into other characters."""
+    tools.finds(FINDING)
+    target = write(project / "a\u00e7\u00e3o.sh")
+    code = (
+        "import io, runpy, sys; sys.stdin = io.TextIOWrapper(sys.stdin.buffer, encoding='cp1252'); "
+        f"runpy.run_path({str(HOOK)!r}, run_name='__main__')"
+    )
+    event = {
+        "session_id": "test",
+        "cwd": str(project),
+        "tool_name": "Edit",
+        "tool_input": {"file_path": str(target)},
+    }
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code],
+        input=json.dumps(event, ensure_ascii=False).encode("utf-8"),
+        capture_output=True,
+        env={**clean_env(project), "PATH": str(tools.folder)},
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "SC2164" in json.loads(result.stdout)["reason"]
