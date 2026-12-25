@@ -1024,3 +1024,33 @@ def test_real_biome_fixes_reports_and_ignores(real, edit):
 def test_a_real_tool_with_a_broken_config_gives_a_note(real, edit, config):
     put(real / config, "{ nope")
     assert note(edit(put(real / "a.ts", "const a = 1;\n")))
+
+
+# --- the event's encoding
+
+
+@needs_node
+def test_the_event_is_read_as_utf8_on_windows_too(project, edit):
+    """Python on Windows opens stdin as cp1252, where an accent in a path would turn into other characters."""
+    install(project, "eslint")
+    put(project / "eslint.config.js")
+    target = put(project / "a\u00e7\u00e3o.ts", "x\n")
+    code = (
+        "import io, runpy, sys; sys.stdin = io.TextIOWrapper(sys.stdin.buffer, encoding='cp1252'); "
+        f"runpy.run_path({str(HOOK)!r}, run_name='__main__')"
+    )
+    event = {
+        "session_id": "test",
+        "cwd": str(project),
+        "tool_name": "Edit",
+        "tool_input": {"file_path": str(target)},
+    }
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code],
+        input=json.dumps(event, ensure_ascii=False).encode("utf-8"),
+        capture_output=True,
+        env={**clean_env(project), "FAKE_LOG": str(edit.log)},
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert edit.tools() == ["eslint"]
