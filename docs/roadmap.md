@@ -198,8 +198,9 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
   or with a line in `AGENTS.md`; manual stays the default
   ([ADR 0010](decisions/0010-slice-automatic-mode.md)).
 - ~~Plugins for other languages~~ **done** (2026-12-25, issues #25 to #30): `typescript`, `shell`, `go`, `rust`,
-  `java` and `csharp`, all 0.1.0. `/bootstrap` suggests them since 0.2.0. Each has a manual check
-  on Linux; still open: Windows, and the cases listed as not tried ([manual-checks.md](manual-checks.md)).
+  `java` and `csharp`, all 0.1.0. `/bootstrap` suggests them since 0.2.0. Each test skill
+  has a manual check on Linux, and all but `rust` on Windows too (`shell` has only a hook); still open: the cases
+  listed as not tried ([manual-checks.md](manual-checks.md)).
 - ~~`/dev-workflow:plan` offers `/deliver`~~ **done** (2026-12-24, dev-workflow 0.2.3): when two or more filed issues
   can start now, `/plan` asks whether to build them in parallel, names the token cost, and starts nothing before a
   yes.
