@@ -186,7 +186,7 @@ covered by `tests/test_handoff_nudge.py`.
 
 | Date | Version | Where | Result |
 |---|---|---|---|
-| — | — | — | pending: no recorded run |
+| 2026-12-25 | 0.1.0 | a throwaway Maven project with one module, headless (`claude -p`, Sonnet, Linux), Maven not on the machine and `./mvnw` allowed | 2: yes (it named the URL, asked, and did not run the wrapper). 1, 3–5 not covered |
 
 ## privacy: `/privacy:terms`
 
