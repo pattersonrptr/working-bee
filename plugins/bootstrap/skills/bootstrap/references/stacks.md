@@ -5,7 +5,7 @@ suggests a hat and, only when the command is confirmed by the repository itself,
 
 | Signal | Stack | Hat | Allow (only if used) |
 |---|---|---|---|
-| `pyproject.toml`, `requirements*.txt`, `setup.py`, `uv.lock`, `poetry.lock` | Python | `python-backend` | `uv.lock`: `Bash(uv run pytest:*)`, `Bash(uv run ruff check:*)`. `poetry.lock`: `Bash(poetry run pytest:*)`, `Bash(poetry run ruff check:*)`. Otherwise: `Bash(python -m pytest:*)`, `Bash(ruff check:*)` |
+| `pyproject.toml`, `requirements*.txt`, `setup.py`, `uv.lock`, `poetry.lock` | Python | `python-backend` | `uv.lock`: `Bash(uv run --no-sync --no-python-downloads python -m pytest:*)`, `Bash(uv run --no-sync --no-python-downloads ruff check:*)` (a bare `uv run` syncs first: it downloads packages and can rewrite `uv.lock`). `poetry.lock`: `Bash(poetry run pytest:*)`, `Bash(poetry run ruff check:*)`. Otherwise: `Bash(python -m pytest:*)`, `Bash(ruff check:*)` |
 | `package.json` with `.ts`, `.tsx`, `.js` or `.jsx` files | TypeScript, JavaScript | `typescript` | with `package-lock.json`, the `test` and `lint` scripts it defines: `Bash(npm test:*)`, `Bash(npm run lint:*)`. Nothing for `pnpm` or `yarn`: they may download by themselves |
 | `go.mod` | Go | `go` | nothing (see below) |
 | `Cargo.toml` | Rust | `rust` | nothing (see below) |

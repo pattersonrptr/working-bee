@@ -16,12 +16,17 @@ test command, use it. Otherwise, the first that applies:
 
 | Found in the project root | Command |
 |---|---|
-| `uv.lock` | `uv run pytest` |
+| `uv.lock` | `uv run --no-sync --no-python-downloads python -m pytest` |
 | `poetry.lock` | `poetry run pytest` |
 | `.venv/` | `.venv/bin/python -m pytest` (Windows: `.venv\Scripts\python -m pytest`) |
 | anything else | `python -m pytest` |
 
-Never install or sync dependencies to make tests run without asking the user first.
+Never install or sync dependencies to make tests run without asking the user first. With uv:
+
+- Keep the two flags and `python -m`: without them uv downloads packages or a Python and can rewrite `uv.lock`, or
+  runs a pytest from outside the project.
+- No `.venv`, or a module of the project's dependencies is missing: say which, and ask before `uv sync`. Mention it
+  when `uv.lock` is older than a dependency change in `pyproject.toml`, because the sync will rewrite it.
 
 ## 2. Narrow, then wide
 

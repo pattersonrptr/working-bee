@@ -137,6 +137,7 @@ covered by `tests/test_handoff_nudge.py`.
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-12-25 | 0.1.2 | a throwaway project with one test and plain python, headless (`claude -p`, Sonnet, Linux), with and without an allow rule for `python -m pytest` | 1: yes for plain python; uv, poetry and `.venv` not tried. 2: yes. 3 not covered (nothing failed). Without the rule, the tests did not run and it asked for approval |
+| 2026-12-25 | 0.1.3 | a throwaway uv project, headless (`claude -p`, Sonnet, Linux) with every `uv` command allowed: no `.venv`, then synced, then a dependency missing from `.venv` and `uv.lock` | 1: yes for uv; poetry and `.venv` not tried. 2: yes. 3: yes for a missing package (it named it and asked for `uv sync`); a failing assertion not tried. Nothing was downloaded and `uv.lock` did not change |
 
 ## typescript: `/typescript:test`
 
