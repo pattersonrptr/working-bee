@@ -32,6 +32,7 @@ subprocess tests in `tests/`.
 |---|---|---|---|
 | 2026-11-24 | 0.1.0 | an empty repository; a repository with `CLAUDE.md` and no `AGENTS.md` | yes to 1–3 (rules migrated, none lost); 4 not recorded |
 | 2026-12-25 | 0.2.0 | a throwaway repository with TypeScript, Go, Java, C# and shell files, headless (`claude -p`, Sonnet, Linux), told to show the plan and write nothing | 1: it found the five stacks and showed its questions. 2: the settings it showed had the five hats and no allow rule for Go, Java or C#; nothing was written. 3 and 4 not covered |
+| 2026-12-25 | 0.2.1 | a throwaway Python repository with a `CLAUDE.md` of three rules and a `.claude/settings.json`, headless (`claude -p`, Sonnet, Linux), one turn per answer, run twice | yes to 1–4. The rules moved to `AGENTS.md` and the old settings stayed. The guard stops a headless run from writing the two files in `.claude/`, so those were saved by hand with the content it tried to write. The second run changed nothing |
 
 ## memory: `/memory:agents-md`
 
@@ -138,6 +139,7 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | 2026-12-25 | 0.1.2 | a throwaway project with one test and plain python, headless (`claude -p`, Sonnet, Linux), with and without an allow rule for `python -m pytest` | 1: yes for plain python; uv, poetry and `.venv` not tried. 2: yes. 3 not covered (nothing failed). Without the rule, the tests did not run and it asked for approval |
 | 2026-12-25 | 0.1.3 | a throwaway uv project, headless (`claude -p`, Sonnet, Linux) with every `uv` command allowed: no `.venv`, then synced, then a dependency missing from `.venv` and `uv.lock` | 1: yes for uv; poetry and `.venv` not tried. 2: yes. 3: yes for a missing package (it named it and asked for `uv sync`); a failing assertion not tried. Nothing was downloaded and `uv.lock` did not change |
+| 2026-12-25 | 0.1.3 | throwaway projects, headless (`claude -p`, Sonnet, Linux): poetry with a bug planted, poetry with no environment, a `.venv` and no lock file | 1: yes for poetry and `.venv`. 2: yes. 3: yes for a failing assertion. With no poetry environment it asked before `poetry install`, by its own care: see "Python and uv" in the gotchas for what `poetry run pytest` does there |
 
 ## typescript: `/typescript:test`
 
@@ -161,6 +163,7 @@ covered by `tests/test_handoff_nudge.py`.
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-12-24 | 0.1.0 | a throwaway repository with one module in a subfolder, headless (`claude -p`, Linux, Go 1.27.4), twice: with every module there, and with a private module missing and `GOPRIVATE` set | yes to 2–4 (it stopped at the missing module, named it and asked; nothing was downloaded). 1: yes for the one module; several modules and a `go.work` not tried |
+| 2026-12-25 | 0.1.0 | a throwaway repository with a `go.work` and two modules, headless (`claude -p`, Sonnet, Linux, Go 1.27.4): both modules changed, and a changed module that `go.work` does not list | yes to 1, 2 and 4: it ran the three steps in each module. With the module not listed, it said so and asked, and did not edit `go.work` |
 
 ## rust: `/rust:test`
 
@@ -174,7 +177,7 @@ covered by `tests/test_handoff_nudge.py`.
 
 | Date | Version | Where | Result |
 |---|---|---|---|
-| — | — | — | pending: no recorded run |
+| 2026-12-25 | 0.1.0 | a throwaway repository with a two-crate workspace in a subfolder, headless (`claude -p`, Sonnet, Linux, cargo 1.100.1 from the distribution, no rustup), five runs: all passing; a bug planted, with a `runner`; the same without the bug; a crate missing from the cache; no `Cargo.lock` | yes to 1–5. Clippy got the flags of the CI, and none where the CI does not run it. It named the missing crate and the missing `Cargo.lock` and asked; the crate cache and the files did not change. Not tried: a machine with rustup, a missing toolchain, `rust-toolchain.toml` |
 
 ## java: `/java:test`
 
@@ -189,6 +192,7 @@ covered by `tests/test_handoff_nudge.py`.
 | Date | Version | Where | Result |
 |---|---|---|---|
 | 2026-12-25 | 0.1.0 | a throwaway Maven project with one module, headless (`claude -p`, Sonnet, Linux), Maven not on the machine and `./mvnw` allowed | 2: yes (it named the URL, asked, and did not run the wrapper). 1, 3–5 not covered |
+| 2026-12-25 | 0.1.0 | a throwaway Maven project with two modules, headless (`claude -p`, Sonnet, Linux, Maven 3.9.11 already fetched by the wrapper), twice: with a Spotless violation, and with a dependency missing offline | 1: yes for Maven with its wrapper at the root. 3–5: yes (it ran the three steps with `-o`, reported the violation and rewrote nothing; it named the missing dependency and asked). Gradle, and a project with both build files, not tried |
 
 ## csharp: `/csharp:test`
 
@@ -200,7 +204,7 @@ covered by `tests/test_handoff_nudge.py`.
 
 | Date | Version | Where | Result |
 |---|---|---|---|
-| — | — | — | pending: no recorded run |
+| 2026-12-25 | 0.1.0 | a throwaway solution with two test projects and a second `.slnx` in the same folder, headless (`claude -p`, Sonnet, Linux, .NET SDK 10.0.405), five runs: all passing; a bug planted; never restored; only one test project restored; a test class that does not exist | yes to 1–3 and 5. With one project restored, it ran that one and asked before the solution. 4: it read that the class did not exist and used the right one before running, so a filter that matched nothing was never seen. Not tried: `Microsoft.Testing.Platform`, `UseArtifactsOutput` |
 
 ## privacy: `/privacy:terms`
 
@@ -210,4 +214,5 @@ covered by `tests/test_handoff_nudge.py`.
 
 | Date | Version | Where | Result |
 |---|---|---|---|
-| — | — | — | pending: no recorded run |
+| 2026-12-25 | 0.3.1 | throwaway repositories with made-up names, headless (`claude -p`, Sonnet, Linux), this repository's list only | yes to 1 and 2 (it left out the name already covered and a public product name, and wrote nothing). **No to 3** for a commit: the file was stopped, but `git add x && git commit` in one command passed, because the hook runs before anything is staged. Fixed in 0.3.2 |
+| 2026-12-25 | 0.3.2 | the same repository, the same command | yes to 3: the commit was stopped, with the place and the masked term. Not tried: `add` to the personal list, and a person answering the prompt |
