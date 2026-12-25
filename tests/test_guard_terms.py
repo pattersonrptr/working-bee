@@ -175,6 +175,8 @@ def test_the_term_list_itself_can_be_edited(project):
         (f"ssh {HOST}:22", "an internal host name"),
         (f"DB_HOST={IP}", "a private IP address"),
         ("gateway 192.168" + ".0.1", "a private IP address"),
+        (f"The printer is at {IP}.", "a private IP address"),  # ends a sentence
+        (f"The printer is at {IP}...", "a private IP address"),
     ],
 )
 def test_personal_data_asks(project, text, label):
@@ -194,6 +196,7 @@ def test_personal_data_asks(project, text, label):
         "version 10.2.3, port 8080, 2026-11-24, 1234-5678",
         "copy .claude/settings.local.json, CLAUDE.local.md and .env.local",
         "localhost:8000 and 127.0.0.1 and 8.8.8.8",
+        f"object id {IP}.5",  # five groups: not an IP
         "rua sem nome, a avenida principal",  # no proper name and number
         "npm install -g @anthropic-ai/claude-code",
         "def f(x): return x @ y",

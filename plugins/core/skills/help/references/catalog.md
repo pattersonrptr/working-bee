@@ -58,7 +58,7 @@ Runs on its own (hooks):
 
 - `shellcheck_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Shellcheck reports problems in the shell script just changed.
 
-## privacy 0.3.2
+## privacy 0.3.3
 
 Asks before sensitive terms or personal data (e-mails, phones, CPF, addresses, internal hosts) leave through files, commits, pushes or published text.
 
