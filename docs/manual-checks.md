@@ -140,6 +140,7 @@ covered by `tests/test_handoff_nudge.py`.
 | 2026-12-25 | 0.1.2 | a throwaway project with one test and plain python, headless (`claude -p`, Sonnet, Linux), with and without an allow rule for `python -m pytest` | 1: yes for plain python; uv, poetry and `.venv` not tried. 2: yes. 3 not covered (nothing failed). Without the rule, the tests did not run and it asked for approval |
 | 2026-12-25 | 0.1.3 | a throwaway uv project, headless (`claude -p`, Sonnet, Linux) with every `uv` command allowed: no `.venv`, then synced, then a dependency missing from `.venv` and `uv.lock` | 1: yes for uv; poetry and `.venv` not tried. 2: yes. 3: yes for a missing package (it named it and asked for `uv sync`); a failing assertion not tried. Nothing was downloaded and `uv.lock` did not change |
 | 2026-12-25 | 0.1.3 | throwaway projects, headless (`claude -p`, Sonnet, Linux): poetry with a bug planted, poetry with no environment, a `.venv` and no lock file | 1: yes for poetry and `.venv`. 2: yes. 3: yes for a failing assertion. With no poetry environment it asked before `poetry install`, by its own care: see "Python and uv" in the gotchas for what `poetry run pytest` does there |
+| 2026-12-25 | 0.1.4 | a throwaway poetry project, headless (`claude -p`, Sonnet, Linux, Poetry 2.5.1): no environment, an environment without pytest, a complete one | 1 and 2: yes, with `poetry run python -m pytest`. In the first two it said what was missing and asked before `poetry install`; no environment was created and nothing was installed |
 
 ## typescript: `/typescript:test`
 

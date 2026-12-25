@@ -17,7 +17,7 @@ test command, use it. Otherwise, the first that applies:
 | Found in the project root | Command |
 |---|---|
 | `uv.lock` | `uv run --no-sync --no-python-downloads python -m pytest` |
-| `poetry.lock` | `poetry run pytest` |
+| `poetry.lock` | `poetry run python -m pytest` |
 | `.venv/` | `.venv/bin/python -m pytest` (Windows: `.venv\Scripts\python -m pytest`) |
 | anything else | `python -m pytest` |
 
@@ -27,6 +27,12 @@ Never install or sync dependencies to make tests run without asking the user fir
   runs a pytest from outside the project.
 - No `.venv`, or a module of the project's dependencies is missing: say which, and ask before `uv sync`. Mention it
   when `uv.lock` is older than a dependency change in `pyproject.toml`, because the sync will rewrite it.
+
+With poetry:
+
+- Keep `python -m`: without it, a project with no pytest runs one from outside.
+- Check `poetry env info --path` first, because `poetry run` creates a missing environment without asking. No path, or
+  a module of the project's dependencies is missing: say which, and ask before `poetry install`.
 
 ## 2. Narrow, then wide
 

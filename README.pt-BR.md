@@ -45,9 +45,9 @@ prontas; a fase 7 é opcional.
 |---|---|---|
 | [`core`](plugins/core/) | Proteções para git, terminal e arquivos com segredos; um resumo no início da sessão; o estado do git preservado na compactação; `/core:audit-settings`; `/core:help` explica o que cada plugin faz | ✅ 0.2.3 |
 | [`memory`](plugins/memory/) | `/memory:learn` (um erro vira uma regra de uma linha), `/memory:gotcha`, `/memory:agents-md init\|audit\|update`, `/memory:session-handoff` (salva onde a sessão parou e retoma dali) | ✅ 0.2.0 |
-| [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: um repositório novo configurado em minutos, com os plugins das linguagens dele | ✅ 0.2.1 |
+| [`bootstrap`](plugins/bootstrap/) | `/bootstrap`: um repositório novo configurado em minutos, com os plugins das linguagens dele | ✅ 0.2.2 |
 | [`dev-workflow`](plugins/dev-workflow/) | subagentes de planejamento, implementação, QA e revisão; `/plan`, `/slice`, `/review`, `/quiz`, `/dependabot-triage`; `/deliver` toca várias fatias em sessões paralelas em segundo plano | ✅ 0.3.0 |
-| [`python-backend`](plugins/python-backend/) | para projetos Python: ruff depois de cada edição e uma skill de testes | ✅ 0.1.3 |
+| [`python-backend`](plugins/python-backend/) | para projetos Python: ruff depois de cada edição e uma skill de testes | ✅ 0.1.4 |
 | [`shell`](plugins/shell/) | para scripts de shell: shellcheck depois de cada edição e shfmt onde o projeto o declara | ✅ 0.1.0 |
 | [`typescript`](plugins/typescript/) | para projetos TypeScript e JavaScript: o ESLint, o Prettier ou o Biome do próprio projeto depois de cada edição e uma skill de testes | ✅ 0.1.0 |
 | [`go`](plugins/go/) | para projetos Go: gofmt depois de cada edição e uma skill de testes que nunca baixa módulos sem perguntar | ✅ 0.1.0 |
