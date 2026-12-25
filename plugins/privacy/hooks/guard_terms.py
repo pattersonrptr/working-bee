@@ -16,7 +16,9 @@ Events:
 - PreToolUse on Write/Edit/MultiEdit/NotebookEdit: text that adds a finding
   (an edit that keeps one already there passes, so old files stay editable).
 - PreToolUse on Bash/PowerShell: ``git commit`` checks the staged changes
-  (``-a`` adds the tracked ones) and the command, which holds the message;
+  (``-a`` adds the tracked ones), the files the same command is about to
+  stage (``git add x && git commit``: the hook runs before both) and the
+  command, which holds the message;
   ``git push`` checks the commits on no remote yet; ``gh``, ``curl`` and
   ``wget`` check the command text, which is what they would publish.
 - SessionStart: how many terms are loaded and which detectors are on, never
@@ -32,7 +34,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import sys
+from itertools import takewhile
 from pathlib import Path
 from typing import Any
 
@@ -46,6 +50,15 @@ SHELL_TOOLS = {"Bash", "PowerShell"}
 GIT_CALL = re.compile(r"\bgit\b[^;&|\n]*?\s(commit|push)\b")
 COMMIT_ALL = re.compile(r"\s(--all|-[a-zA-Z]*a[a-zA-Z]*)\b")
 PUBLISHERS = re.compile(r"(^|[;&|\s(])(gh|curl|wget|Invoke-WebRequest|Invoke-RestMethod)\s", re.I)
+# a git call that stages: its global options, the subcommand and the arguments up to the end of that call
+STAGING_CALL = re.compile(
+    r"""\bgit(?P<options>(?:\s+(?:-[Cc]\s+(?:"[^"]*"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*)"""
+    r"""\s+(?P<name>add|stage|commit)\b(?P<args>(?:"(?:\\.|[^"\\])*"|'[^']*'|[^;&|\n"'])*)"""
+)
+REDIRECT = re.compile(r"\d*[<>]")
+MOVES = re.compile(r"(^|[;&|\s(])(cd|pushd|Set-Location)\s|\s-C\s")
+EXPANDED = re.compile(r"[$`~{]")  # the shell turns these into names the hook cannot know
+MAX_FILE = 1_000_000  # bytes; a larger new file is not prose
 HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)")
 
 Finding = tuple[str, str, str]  # (kind, value, where)
@@ -108,6 +121,45 @@ def check_write(event: dict[str, Any], root: Path, scan: p.Scanner) -> list[Find
     return out
 
 
+def staging_paths(command: str, root: Path) -> list[str] | None:
+    """The paths a command is about to stage; None when it can be anything in the working tree."""
+    paths: list[str] = []
+    for call in STAGING_CALL.finditer(command):
+        try:
+            words = shlex.split(call["args"])
+        except ValueError:
+            words = []
+        words = list(takewhile(lambda word: not REDIRECT.match(word), words))
+        names = [word for word in words if not word.startswith("-")]
+        if call["name"] == "commit":  # "git commit <path>"; the other words are values, such as the message
+            paths += [name for name in names if os.path.exists(root / name)]
+        elif not names or MOVES.search(command) or any(EXPANDED.search(name) for name in names):
+            return None
+        else:
+            paths += names
+    return paths
+
+
+def working_tree_findings(root: Path, paths: list[str] | None, scan: p.Scanner) -> list[Finding]:
+    """Findings in changes not staged yet: tracked files and new ones, only under ``paths`` unless it is None."""
+    if paths == []:
+        return []
+    only = ["--", *(paths or [])]
+    out = diff_findings(p.git(root, "diff", "-U0", "--no-color", "--no-ext-diff", *only) or "", scan)
+    new = p.git(root, "ls-files", "--others", "--exclude-standard", "-z", *only) or ""
+    for name in filter(None, new.split("\0")):
+        try:
+            with (root / name).open("rb") as handle:
+                data = handle.read(MAX_FILE + 1)
+        except OSError:
+            continue
+        if len(data) > MAX_FILE or b"\0" in data:
+            continue
+        text = data.decode("utf-8", errors="replace")
+        out += [(kind, value, f"{name}:{line_of(text, kind, value)}") for kind, value in scan.matches(text)]
+    return out
+
+
 def check_command(event: dict[str, Any], root: Path, scan: p.Scanner) -> list[Finding]:
     command = str((event.get("tool_input") or {}).get("command") or "")
     out: list[Finding] = []
@@ -119,6 +171,9 @@ def check_command(event: dict[str, Any], root: Path, scan: p.Scanner) -> list[Fi
         if COMMIT_ALL.search(command):
             diff += p.git(root, "diff", "-U0", "--no-color", "--no-ext-diff") or ""
         out += diff_findings(diff, scan)
+        # PowerShell writes paths with backslashes, which shlex would drop
+        typed = command.replace("\\", "/") if event.get("tool_name") == "PowerShell" else command
+        out += working_tree_findings(root, staging_paths(typed, root), scan)
     if "push" in calls:
         unpushed = ("log", "HEAD", "--not", "--remotes", "--no-color", "--no-ext-diff")
         messages = p.git(root, *unpushed, "--format=%h %B") or ""

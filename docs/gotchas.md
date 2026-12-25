@@ -36,6 +36,9 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
 - **A formatter in PostToolUse does not break Claude's next Edit** (verified 2026-11-24). Claude Code notices the
   file changed after the edit and tells Claude so ("likely a formatter... Read the file first" if the next
   `old_string` targets a reformatted region). No workaround needed.
+- **A `PreToolUse` hook on Bash sees the state before the whole command** (verified 2026-12-25). In
+  `git add x && git commit`, nothing is staged yet when the hook runs, so a check of `git diff --cached` finds
+  nothing. Read what the command is about to stage as well, as `guard_terms.py` does.
 
 ## Plugins and marketplaces
 
@@ -187,6 +190,9 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   it still downloads a Python if none fits (`--no-python-downloads` stops it), and `pytest` can come from `PATH`,
   outside the project, and pass (`python -m pytest` fails instead). Hence
   `uv run --no-sync --no-python-downloads python -m pytest`.
+- **`poetry run pytest` can run a pytest from outside the project** (verified 2026-12-25, Poetry 2.5.1). With no
+  environment it creates an empty one without a question, does not find `pytest` there and takes the one on `PATH`.
+  `poetry run python -m pytest` creates the environment too, but then fails with "No module named pytest".
 
 ## CI
 
