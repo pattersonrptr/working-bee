@@ -322,7 +322,7 @@ def context(text: str | None) -> dict[str, Any] | None:
 
 def main() -> int:
     try:
-        event = json.load(sys.stdin)
+        event = json.loads(sys.stdin.buffer.read())  # bytes: UTF-8, whatever encoding the system uses
         out = handle(event if isinstance(event, dict) else {})
         if out:
             print(json.dumps(out))

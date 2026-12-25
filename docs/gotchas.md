@@ -20,6 +20,11 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   Git Bash accepts it as long as it is quoted.
 - **`${user_config.KEY}` is an error inside a shell-form hook command** (docs, 2026-11-24). Read the environment
   variable `CLAUDE_PLUGIN_OPTION_KEY` instead.
+- **On Windows, a hook that reads text from `sys.stdin` can switch itself off** (verified 2026-12-24, with stdin in
+  cp1252 on Linux). The event is UTF-8, but Python opens a pipe in the system's encoding. A curly quote then raises
+  an error, the hook fails open, and the guard is silently off; an accent in a path turns into other characters and
+  the file is not found. Fix: `json.loads(sys.stdin.buffer.read())`. `tests/test_stdin_encoding.py` runs every
+  registered hook that way.
 - **Hook environment variables do not exist in the Bash tool** (docs, 2026-11-24). `CLAUDE_PLUGIN_ROOT` and friends
   are set for hook processes only.
 - **The Grep tool with no `path` searches the whole project** (2026-11-24). `guard_files` only sees the path
