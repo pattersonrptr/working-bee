@@ -3,7 +3,7 @@
 > Bees work hard and help each other. These plugins do the same: one plans, another one blocks, another one
 > remembers. Together they make a toolkit.
 
-Living document. Status on 2026-12-24: **phases 0 to 6 done**; phase 7 is optional. The repository is public.
+Living document. Status on 2026-12-25: **phases 0 to 6 done**; phase 7 is optional. The repository is public.
 
 ## 1. Goals
 
@@ -56,6 +56,7 @@ working-bee/
 │   ├── bootstrap/       # /bootstrap: prepares a new repository
 │   ├── dev-workflow/    # subagents + /plan /slice /review /deliver
 │   ├── python-backend/  # Python hat (ruff, pytest)
+│   ├── typescript/, shell/, go/, rust/, java/, csharp/  # the other language hats
 │   ├── privacy/         # personal data out of commits and context
 │   ├── fluency/         # /session-coach: how the session used AI, by the 4Ds
 │   ├── scraping/        # (phase 7) ethical collection
@@ -86,6 +87,7 @@ working-bee/
 | **bootstrap** ✅ | Skill `/bootstrap`: asks the stack and hats, writes AGENTS.md, CLAUDE.md, `.claude/settings.json` (marketplace + plugins + base permissions), `docs/gotchas.md`, PR template, privacy pre-commit (copy of `tools/privacy_check.py`) | none (YAGNI) | |
 | **dev-workflow** ✅ | Agents: `planner`, `plan-analyst` (pragmatic, sceptic, security lenses), `implementer`, `qa`, `correctness-reviewer`, `security-reviewer`, `architecture-reviewer` (the project's written rules only), `adversarial-reviewer`. Skills: `/plan` (plan → GitHub Issues), `/slice` (tests-first slice → PR), `/review` (parallel reviewers + adversarial pass), `/quiz`, `/dependabot-triage`, `/deliver` (one background session per slice, [ADR 0007](decisions/0007-deliver-with-background-sessions.md)) | none yet; models fixed per role ([ADR 0006](decisions/0006-review-by-a-team.md)) | the author's project skills and agent, generalized |
 | **python-backend** ✅ | Post-edit hook: `ruff check --fix` + `ruff format`. Test skill (detects poetry/uv/pytest) | runner (auto, venv, uv, poetry, path) | the author's project hook |
+| **typescript**, **shell**, **go**, **rust**, **java**, **csharp** ✅ | Post-edit hook with the language's formatter or linter (none in `java`), only the project's own or already installed tools ([ADR 0011](decisions/0011-language-hooks-read-tool-config.md)). Test skill that asks before a download (none in `shell`) | format, report; `typescript` also has fix | requested 2026-12-24 |
 | **privacy** ✅ | Hook that asks before sensitive terms (lists outside the repo, [ADR 0004](decisions/0004-privacy-term-lists.md)) or personal data found by detectors ([ADR 0005](decisions/0005-privacy-asks-and-detects.md)) leave through writes, commits, pushes and `gh`/`curl` text; per-project approvals; `/privacy:terms` adds and suggests terms. The pre-commit comes from `/bootstrap` | personal terms file, detectors on/off | the author's privacy pre-commit hooks |
 | **fluency** ✅ | Skill `/fluency:session-coach`: reviews the user's collaboration with the AI in a session (in context, or a `/export` file) by the 4Ds of AI Fluency, with quotes as evidence and one thing to change; eval plus manual check (ADR 0008, update of 2026-12-20) | none | the AI Fluency framework (Dakan and Feller, CC BY-NC-SA 4.0): names of the competencies only |
 | **scraping** (phase 7) | Guardrails and skill for ethical collection: robots.txt, human pace, daily limits, personal data | limits | |
@@ -195,8 +197,9 @@ Each phase ends with: behavior validated locally by the author; entries in `docs
 - ~~Automatic mode for `/dev-workflow:slice`~~ **done** (2026-12-24, dev-workflow 0.3.0, issue #22): opt-in, by word
   or with a line in `AGENTS.md`; manual stays the default
   ([ADR 0010](decisions/0010-slice-automatic-mode.md)).
-- **Plugins for other languages** (requested 2026-12-24, pending, to be planned): only Python has its own plugin
-  (`python-backend`). The author wants to add others; which ones and when is open.
+- ~~Plugins for other languages~~ **done** (2026-12-25, issues #25 to #30): `typescript`, `shell`, `go`, `rust`,
+  `java` and `csharp`, all 0.1.0. `/bootstrap` suggests them since 0.2.0. Still open: most of their manual checks in
+  real sessions and on Windows ([manual-checks.md](manual-checks.md)).
 - ~~`/dev-workflow:plan` offers `/deliver`~~ **done** (2026-12-24, dev-workflow 0.2.3): when two or more filed issues
   can start now, `/plan` asks whether to build them in parallel, names the token cost, and starts nothing before a
   yes.

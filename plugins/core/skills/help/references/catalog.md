@@ -72,7 +72,7 @@ Runs on its own (hooks):
 
 - `guard_terms.py`, on SessionStart; PreToolUse (Write, Edit, MultiEdit, NotebookEdit, Bash, PowerShell): Asks before sensitive terms or personal data leave through files, commits, pushes or published text.
 
-## bootstrap 0.1.1
+## bootstrap 0.2.0
 
 /bootstrap prepares a repository in one pass: marketplace and plugins in .claude/settings.json, safe permissions, AGENTS.md, gotchas, PR template, privacy pre-commit.
 
@@ -80,7 +80,7 @@ Needs: core, memory.
 
 Skills (you start them):
 
-- `/bootstrap:bootstrap [hats to switch on, e.g. python-backend privacy]`: Prepares a repository for Claude Code with working-bee in one pass. It looks at the stack, asks which hats (plugins) to switch on, then writes or merges .claude/settings.json (marketplace, plugins, safe permissions), .claude/working-bee.json, AGENTS.md and CLAUDE.md (through /memory:agents-md), docs/gotchas.md, a PR template, .gitignore entries and an optional privacy pre-commit.
+- `/bootstrap:bootstrap [hats to switch on, e.g. typescript shell privacy]`: Prepares a repository for Claude Code with working-bee in one pass. It looks at the stack, asks which hats (plugins) to switch on, then writes or merges .claude/settings.json (marketplace, plugins, safe permissions), .claude/working-bee.json, AGENTS.md and CLAUDE.md (through /memory:agents-md), docs/gotchas.md, a PR template, .gitignore entries and an optional privacy pre-commit.
 
 ## dev-workflow 0.3.0
 

@@ -148,5 +148,5 @@ Checked against the docs and CLI 2.1.337 on 2026-12-06.
 
 - **Fail-open**: on an unexpected error, let the action through. Right for helpers; wrong for a lock.
 - **Dogfooding**: this repository uses its own plugins.
-- **Hat**: a plugin for a stack or role (python-backend, privacy) that a project switches on. Solo developers wear
+- **Hat**: a plugin for a stack or role (python-backend, typescript, privacy) that a project switches on. Solo developers wear
   many hats; teams split them among people.

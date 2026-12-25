@@ -1,7 +1,7 @@
 ---
 name: bootstrap
 description: Prepares a repository for Claude Code with working-bee in one pass. It looks at the stack, asks which hats (plugins) to switch on, then writes or merges .claude/settings.json (marketplace, plugins, safe permissions), .claude/working-bee.json, AGENTS.md and CLAUDE.md (through /memory:agents-md), docs/gotchas.md, a PR template, .gitignore entries and an optional privacy pre-commit. Use when starting a new repository, when a repository has no .claude/settings.json or AGENTS.md, when the user wants guardrails or working-bee plugins set up in a project, or when the user runs /bootstrap.
-argument-hint: "[hats to switch on, e.g. python-backend privacy]"
+argument-hint: "[hats to switch on, e.g. typescript shell privacy]"
 allowed-tools: Read, Grep, Glob, Edit, Write, Bash(git rev-parse:*), Bash(git ls-files:*), Bash(git config --get:*), Bash(git symbolic-ref:*), Bash(git remote:*)
 ---
 
@@ -29,7 +29,8 @@ content to apply instead, and mark the file as pending in the report.
 
 One round of questions (skip what `$ARGUMENTS` already answers):
 
-1. **Hats** (multi-select): the ones the stack suggests, pre-selected, plus `privacy`, recommended when the
+1. **Hats** (multi-select, in more than one question if they do not fit): the ones the stack suggests, marked as
+   recommended, plus `privacy`, recommended when the
    project touches an employer's, a client's or anyone's personal data. `core` and `memory` always come.
 2. **Protected branches**: the default branch found in step 1 (plus `main`/`master` if they exist).
 3. **Extras** (multi-select): PR template, `docs/gotchas.md`, privacy pre-commit (only offered if `privacy` is
