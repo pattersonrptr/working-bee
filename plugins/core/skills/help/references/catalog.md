@@ -48,6 +48,20 @@ Runs on its own (hooks):
 
 - `ruff_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Ruff fixes and formats the Python file just changed.
 
+## rust 0.1.0
+
+The Rust hat: rustfmt formats every Rust file Claude edits; /rust:test runs the narrow test, the whole workspace and clippy with the CI's flags, without downloading anything.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/rust:test [crate or test name; empty for the tests related to the change]`: Runs the Rust tests of the crate that changed, the narrowest relevant test first, then the whole workspace, then clippy with the flags the project's CI uses, without downloading anything, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `rustfmt_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Rustfmt formats the Rust file just changed.
+
 ## privacy 0.3.0
 
 Asks before sensitive terms or personal data (e-mails, phones, CPF, addresses, internal hosts) leave through files, commits, pushes or published text.
