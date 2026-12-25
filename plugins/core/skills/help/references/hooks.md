@@ -111,6 +111,132 @@ Settings, last layer wins: defaults; the plugin option ``runner``; the
 The tool already ran, so this hook never blocks anything. Any unexpected error
 is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
 
+## shell
+
+### `shellcheck_after_edit.py`
+
+PostToolUse hook for Edit and Write: shellcheck reports problems in the shell script just changed.
+
+1. Only ``.sh`` and ``.bash`` files inside the project. A script whose first
+   line names another interpreter (zsh, fish, python3...) is left alone.
+2. ``shfmt -w --apply-ignore`` formats the file, only where the project declares shfmt: an
+   ``.editorconfig`` between the file and the project root has a key that only
+   shfmt reads (``switch_case_indent``, ``binary_next_line``...), or the
+   setting ``format`` is true. ``indent_style`` alone does not count.
+3. ``shellcheck --severity=warning`` runs next, so its line numbers match the
+   formatted file. What it finds is handed back to Claude next to the tool
+   result (``"decision": "block"``). It never changes the file.
+4. A tool that is missing gives one note per session; one that fails or takes
+   too long gives a note. shfmt is never mentioned where it is not declared.
+
+Both run from the project root, so the project's ``.shellcheckrc`` and
+``.editorconfig`` apply. They are looked up on PATH, and one that lives inside
+the project is never run. Nothing is installed or downloaded.
+
+Settings: the ``"shell"`` object in the project's ``.claude/working-bee.json``.
+``format``: true or false, instead of looking at ``.editorconfig``. ``report``:
+false hands nothing back and does not start shellcheck.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
+## privacy
+
+### `guard_terms.py`
+
+Asks before sensitive terms or personal data leave through files, commits, pushes or published text.
+
+What counts as sensitive: the term lists and the detectors in ``_privacy.py``
+(names the user listed; e-mails, phones, CPF, CNPJ, CEP, addresses, internal
+hosts, private IPs and access keys found with no list).
+
+The guard **asks** instead of blocking: the permission prompt shows what was
+found (masked), and only the user can approve it. "The secret is not the name,
+it is the approval": a public resume may name an employer; an internal
+codename should never leave without someone saying yes. A repository that
+publishes some of it on purpose allows it in ``.claude/working-bee.json``,
+which is reviewed like code and whose edits always ask.
+
+Events:
+
+- PreToolUse on Write/Edit/MultiEdit/NotebookEdit: text that adds a finding
+  (an edit that keeps one already there passes, so old files stay editable).
+- PreToolUse on Bash/PowerShell: ``git commit`` checks the staged changes
+  (``-a`` adds the tracked ones) and the command, which holds the message;
+  ``git push`` checks the commits on no remote yet; ``gh``, ``curl`` and
+  ``wget`` check the command text, which is what they would publish.
+- SessionStart: how many terms are loaded and which detectors are on, never
+  which terms.
+
+Without a person to ask (``claude -p``), "ask" means the call does not run.
+Any unexpected error lets the call through (fail-open); ``WORKING_BEE_DEBUG=1``
+re-raises.
+
+## typescript
+
+### `format_after_edit.py`
+
+PostToolUse hook for Edit and Write: the project's own ESLint, Prettier or Biome on the file just changed.
+
+1. ``eslint --fix``, then ``prettier --write``; or Biome (``check --write``) in
+   place of Prettier. Only on that file, and only the tools the project
+   configures: the nearest configuration of each tool, from the file's folder up
+   to the project root, decides, and the tool runs from that folder. No
+   configuration: nothing runs and nothing is said.
+2. Between Biome and Prettier the nearer configuration wins, and Biome wins a
+   tie. ESLint runs too, unless Biome's configuration is nearer than its own.
+3. Errors the tools cannot fix are handed back to Claude next to the tool result
+   (``"decision": "block"``), so it fixes them while the file is still fresh.
+   Warnings are not. A tool that fails or times out gives a note, and so does
+   ESLint when it cannot parse a TypeScript file because its ``.eslintrc`` sets
+   no parser for it.
+4. If a configured tool is not installed, Claude is told once per session, not on
+   every edit.
+
+The tool is the one in the nearest ``node_modules``: its JavaScript entry point,
+started with the ``node`` on PATH. Never ``npx``: nothing is downloaded.
+
+Files: ``.ts .tsx .js .jsx .mjs .cjs .mts .cts``, outside ``node_modules``.
+
+Settings: ``fix``, ``format`` and ``report``, all true by default, in the
+``"typescript"`` object of the project's ``.claude/working-bee.json``.
+``report: false`` hands nothing back, notes included.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
+## go
+
+### `gofmt_after_edit.py`
+
+PostToolUse hook for Edit and Write: gofmt formats the Go file just changed.
+
+1. ``gofmt`` gets the file on stdin, with no arguments, from the project root.
+   The file is written only when the result is different, with the line
+   endings it had. If it changed while gofmt was running, it is left alone.
+2. A syntax error is handed back to Claude next to the tool result
+   (``"decision": "block"``), so it fixes it while the file is still fresh.
+   The file stays as it is.
+3. If gofmt crashes, hangs or cannot start, or the file cannot be written,
+   Claude gets a note. If gofmt cannot be found, Claude is told once per
+   session, not on every edit.
+
+Which gofmt runs: the first one on PATH. Relative PATH entries and anything
+inside the project are skipped, so a repository cannot put its own there.
+The hook itself installs and downloads nothing. If that gofmt is a version
+manager's shim (asdf, mise, goenv), the shim picks the version: it may read the
+project's version file and, depending on its settings, install a missing one.
+
+Files in a ``vendor`` or ``testdata`` folder are left alone: vendored code is
+not ours, and test data may be badly formatted on purpose.
+
+Settings: the ``"go"`` object in the project's ``.claude/working-bee.json``.
+``format: false`` never writes the file, but syntax errors still go back.
+``report: false`` formats and hands nothing back. With both off, nothing runs.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
 ## rust
 
 ### `rustfmt_after_edit.py`
@@ -153,35 +279,3 @@ Settings: the ``"rust"`` object in the project's ``.claude/working-bee.json``.
 
 The tool already ran, so this hook never blocks anything. Any unexpected error
 is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
-
-## privacy
-
-### `guard_terms.py`
-
-Asks before sensitive terms or personal data leave through files, commits, pushes or published text.
-
-What counts as sensitive: the term lists and the detectors in ``_privacy.py``
-(names the user listed; e-mails, phones, CPF, CNPJ, CEP, addresses, internal
-hosts, private IPs and access keys found with no list).
-
-The guard **asks** instead of blocking: the permission prompt shows what was
-found (masked), and only the user can approve it. "The secret is not the name,
-it is the approval": a public resume may name an employer; an internal
-codename should never leave without someone saying yes. A repository that
-publishes some of it on purpose allows it in ``.claude/working-bee.json``,
-which is reviewed like code and whose edits always ask.
-
-Events:
-
-- PreToolUse on Write/Edit/MultiEdit/NotebookEdit: text that adds a finding
-  (an edit that keeps one already there passes, so old files stay editable).
-- PreToolUse on Bash/PowerShell: ``git commit`` checks the staged changes
-  (``-a`` adds the tracked ones) and the command, which holds the message;
-  ``git push`` checks the commits on no remote yet; ``gh``, ``curl`` and
-  ``wget`` check the command text, which is what they would publish.
-- SessionStart: how many terms are loaded and which detectors are on, never
-  which terms.
-
-Without a person to ask (``claude -p``), "ask" means the call does not run.
-Any unexpected error lets the call through (fail-open); ``WORKING_BEE_DEBUG=1``
-re-raises.

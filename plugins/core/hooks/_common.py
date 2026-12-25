@@ -49,7 +49,7 @@ def debug() -> bool:
 
 
 def read_event() -> dict[str, Any]:
-    data = json.load(sys.stdin)
+    data = json.loads(sys.stdin.buffer.read())  # bytes: UTF-8, whatever encoding the system uses
     return data if isinstance(data, dict) else {}
 
 

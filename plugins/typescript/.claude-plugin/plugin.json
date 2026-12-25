@@ -1,0 +1,14 @@
+{
+  "name": "typescript",
+  "version": "0.1.0",
+  "description": "The TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome fixes and formats every file Claude edits and hands back what it cannot fix; /test runs the tests with the project's package manager, then checks the types.",
+  "author": {
+    "name": "Patterson Silva",
+    "url": "https://github.com/pattersonrptr"
+  },
+  "homepage": "https://github.com/pattersonrptr/working-bee",
+  "repository": "https://github.com/pattersonrptr/working-bee",
+  "license": "MIT",
+  "keywords": ["typescript", "javascript", "eslint", "prettier", "biome", "formatter"],
+  "dependencies": ["core"]
+}
