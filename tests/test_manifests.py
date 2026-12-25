@@ -251,3 +251,17 @@ def test_bootstrap_allows_no_command_that_could_download_without_a_question(hat)
 def test_bootstrap_still_allows_the_python_tests():
     (python,) = [row for row in STACK_ROWS if row[2] == "`python-backend`"]
     assert "Bash(uv run pytest:*)" in python[3]
+
+
+@pytest.mark.parametrize(
+    "skill",
+    sorted((ROOT / "plugins").glob("*/skills/*/SKILL.md")),
+    ids=lambda path: f"{path.parents[2].name}:{path.parent.name}",
+)
+def test_no_skill_approves_every_shell_command(skill):
+    # "Bash" alone, or Bash(*), would run any command without a prompt while the skill is in use
+    front = skill.read_text(encoding="utf-8").split("---")[1]
+    allowed = re.search(r"^allowed-tools: (.+)$", front, re.M)
+    assert allowed, "without allowed-tools on one line, this test cannot read it"
+    tools = re.findall(r"(\w+)(?:\(([^)]*)\))?", allowed[1])
+    assert [name for name, rule in tools if name in ("Bash", "PowerShell") and not rule.strip(":* ")] == []
