@@ -23,9 +23,9 @@
       "description": "The Python hat: ruff fixes and formats every Python file Claude edits; /test runs pytest with the project's own runner."
     },
     {
-      "name": "typescript",
-      "source": "./plugins/typescript",
-      "description": "The TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome fixes and formats every file Claude edits; /test runs the tests with the project's package manager, then checks the types."
+      "name": "shell",
+      "source": "./plugins/shell",
+      "description": "The shell hat: shellcheck checks every .sh and .bash file Claude edits; shfmt formats it where the project declares it."
     },
     {
       "name": "privacy",
@@ -46,6 +46,11 @@
       "name": "fluency",
       "source": "./plugins/fluency",
       "description": "Practice working with AI: /session-coach reviews how you collaborated with Claude in a session through the 4Ds of AI Fluency, with quotes as evidence and one thing to change next time."
+    },
+    {
+      "name": "typescript",
+      "source": "./plugins/typescript",
+      "description": "The TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome fixes and formats every file Claude edits; /test runs the tests with the project's package manager, then checks the types."
     }
   ]
 }
