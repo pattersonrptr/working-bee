@@ -20,6 +20,11 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   Git Bash accepts it as long as it is quoted.
 - **`${user_config.KEY}` is an error inside a shell-form hook command** (docs, 2026-11-24). Read the environment
   variable `CLAUDE_PLUGIN_OPTION_KEY` instead.
+- **On Windows, a hook that reads text from `sys.stdin` can switch itself off** (verified 2026-12-24, with stdin in
+  cp1252 on Linux). The event is UTF-8, but Python opens a pipe in the system's encoding. A curly quote then raises
+  an error, the hook fails open, and the guard is silently off; an accent in a path turns into other characters and
+  the file is not found. Fix: `json.loads(sys.stdin.buffer.read())`. `tests/test_stdin_encoding.py` runs every
+  registered hook that way.
 - **Hook environment variables do not exist in the Bash tool** (docs, 2026-11-24). `CLAUDE_PLUGIN_ROOT` and friends
   are set for hook processes only.
 - **The Grep tool with no `path` searches the whole project** (2026-11-24). `guard_files` only sees the path
@@ -153,6 +158,23 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   sessions ask first, which is why `/bootstrap` asks before it creates `.git/info/sensitive-terms`.
 - **A checklist that names a mechanism will be applied too widely** (2026-11-24). The audit suggested `ask_paths`
   (file paths) to guard a deploy command. Say exactly what each guard covers in the reference files.
+
+## JavaScript tools
+
+- **Prettier waits on stdin for ever when an option swallows the file name** (verified 2026-12-24). With no file
+  left on the command line it reads the code from stdin, and a hook that leaves stdin open hangs until its
+  timeout. Fix: start every tool with `stdin=subprocess.DEVNULL`.
+- **`--ignore-path` replaces Prettier's default ignore files** (verified 2026-12-24). Prettier 3 reads `.gitignore`
+  and `.prettierignore` from the current folder; pass the flag once and neither is read unless it is named too.
+  Prettier 2 keeps only the last `--ignore-path`. Fix: pass every ignore file, the nearest `.prettierignore` last.
+- **`tsc --noEmit` checks nothing in a solution-style project** (verified 2026-12-24, TypeScript 6.0). With
+  `"files": []` and `references` in `tsconfig.json` it exits 0 whatever the errors. Fix: `tsc -b --noEmit`, which
+  writes `.tsbuildinfo` files.
+- **`COREPACK_ENABLE_NETWORK=0` does not stop pnpm from downloading** (docs, 2026-12-24). pnpm fetches the version
+  the project declares by itself (`pmOnFail`, default `download`) and installs before `pnpm run` or `pnpm test`
+  when `node_modules` is stale (`verifyDepsBeforeRun`, default `install`). Fix: also set
+  `pnpm_config_pm_on_fail=error` and `pnpm_config_verify_deps_before_run=false`, and for pnpm 10
+  `npm_config_manage_package_manager_versions=false`.
 
 ## CI
 
