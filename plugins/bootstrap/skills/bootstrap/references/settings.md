@@ -17,8 +17,8 @@
   },
   "permissions": {
     "allow": [
-      "Bash(uv run pytest:*)",
-      "Bash(uv run ruff check:*)"
+      "Bash(uv run --no-sync --no-python-downloads python -m pytest:*)",
+      "Bash(uv run --no-sync --no-python-downloads ruff check:*)"
     ]
   }
 }

@@ -34,7 +34,7 @@ Runs on its own (hooks):
 
 - `handoff_nudge.py`, on SessionStart (startup, resume, clear); UserPromptSubmit: Point Claude to the session handoff.
 
-## python-backend 0.1.2
+## python-backend 0.1.3
 
 The Python hat: ruff fixes and formats every Python file Claude edits; /test runs pytest with the project's own runner.
 
@@ -72,7 +72,7 @@ Runs on its own (hooks):
 
 - `guard_terms.py`, on SessionStart; PreToolUse (Write, Edit, MultiEdit, NotebookEdit, Bash, PowerShell): Asks before sensitive terms or personal data leave through files, commits, pushes or published text.
 
-## bootstrap 0.2.0
+## bootstrap 0.2.1
 
 /bootstrap prepares a repository in one pass: marketplace and plugins in .claude/settings.json, safe permissions, AGENTS.md, gotchas, PR template, privacy pre-commit.
 

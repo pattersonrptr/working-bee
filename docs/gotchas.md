@@ -180,6 +180,14 @@ Surprises that cost time. Each one: what happens, why, what to do. The date says
   `pnpm_config_pm_on_fail=error` and `pnpm_config_verify_deps_before_run=false`, and for pnpm 10
   `npm_config_manage_package_manager_versions=false`.
 
+## Python and uv
+
+- **`uv run` installs before it runs** (verified 2026-12-25, uv 0.13.13). A bare `uv run pytest` downloads missing
+  packages and rewrites a stale `uv.lock`, without a question. `--no-sync` stops that, with two holes when there is no `.venv`:
+  it still downloads a Python if none fits (`--no-python-downloads` stops it), and `pytest` can come from `PATH`,
+  outside the project, and pass (`python -m pytest` fails instead). Hence
+  `uv run --no-sync --no-python-downloads python -m pytest`.
+
 ## CI
 
 - **GitHub's `ubuntu-latest` (Ubuntu 26.04) has no Python 3.9** (2026-11-24): `setup-python` fails in seconds with

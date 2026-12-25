@@ -248,9 +248,31 @@ def test_bootstrap_allows_no_command_that_could_download_without_a_question(hat)
     assert "Bash(" not in rows[0][3]
 
 
+UV_TEST = "uv run --no-sync --no-python-downloads python -m pytest"
+
+
 def test_bootstrap_still_allows_the_python_tests():
+    # the same command as the skill, or the allow rule would not match it
     (python,) = [row for row in STACK_ROWS if row[2] == "`python-backend`"]
-    assert "Bash(uv run pytest:*)" in python[3]
+    skill = (ROOT / "plugins/python-backend/skills/test/SKILL.md").read_text(encoding="utf-8")
+    assert f"`Bash({UV_TEST}:*)`" in python[3]
+    assert f"| `uv.lock` | `{UV_TEST}` |" in skill
+
+
+@pytest.mark.parametrize(
+    "doc",
+    [
+        "plugins/python-backend/README.md",
+        "plugins/python-backend/skills/test/SKILL.md",
+        "plugins/bootstrap/skills/bootstrap/references/settings.md",
+        "plugins/bootstrap/skills/bootstrap/references/stacks.md",
+    ],
+)
+def test_no_uv_command_installs_packages_by_itself(doc):
+    # a bare "uv run" syncs first: it downloads packages and can rewrite uv.lock
+    commands = re.findall(r"uv run [a-z-][^`:\"]*", (ROOT / doc).read_text(encoding="utf-8"))
+    assert commands
+    assert [c for c in commands if not c.startswith("uv run --no-sync ")] == []
 
 
 @pytest.mark.parametrize(
