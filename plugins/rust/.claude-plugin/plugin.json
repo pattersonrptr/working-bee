@@ -1,0 +1,14 @@
+{
+  "name": "rust",
+  "version": "0.1.0",
+  "description": "The Rust hat: rustfmt formats every Rust file Claude edits and syntax errors go straight back; /rust:test runs the narrow test, the whole workspace and clippy with the CI's flags, without downloading anything.",
+  "author": {
+    "name": "Patterson Silva",
+    "url": "https://github.com/pattersonrptr"
+  },
+  "homepage": "https://github.com/pattersonrptr/working-bee",
+  "repository": "https://github.com/pattersonrptr/working-bee",
+  "license": "MIT",
+  "keywords": ["rust", "cargo", "rustfmt", "clippy", "formatter", "testing"],
+  "dependencies": ["core"]
+}

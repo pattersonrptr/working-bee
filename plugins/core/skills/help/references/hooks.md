@@ -111,32 +111,31 @@ Settings, last layer wins: defaults; the plugin option ``runner``; the
 The tool already ran, so this hook never blocks anything. Any unexpected error
 is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
 
-## csharp
+## shell
 
-### `csharpier_after_edit.py`
+### `shellcheck_after_edit.py`
 
-PostToolUse hook for Edit and Write: CSharpier formats the C# file just changed, where the project declares it.
+PostToolUse hook for Edit and Write: shellcheck reports problems in the shell script just changed.
 
-1. Only ``.cs`` files inside the project, and only when a .NET tool manifest
-   (``.config/dotnet-tools.json`` or ``dotnet-tools.json``, from the file's
-   folder up to the project root) declares CSharpier. No declaration: silence.
-2. ``dotnet csharpier format`` runs from the manifest's folder, so the
-   project's version and configuration apply. Only CSharpier 1.x: another
-   version gives one note per session and nothing runs.
-3. A syntax error is handed back to Claude next to the tool result
-   (``"decision": "block"``), and the file is left as it was.
-4. No ``dotnet``, no compatible SDK, or a CSharpier that is not restored gives
-   one note per session. Any other failure gives a note. So does taking too
-   long: ``dotnet`` and the CSharpier it started are then stopped.
-5. A file that is not UTF-8 (or UTF-16 with a byte order mark) is left alone,
-   with one note per session: CSharpier would damage its accents.
+1. Only ``.sh`` and ``.bash`` files inside the project. A script whose first
+   line names another interpreter (zsh, fish, python3...) is left alone.
+2. ``shfmt -w --apply-ignore`` formats the file, only where the project declares shfmt: an
+   ``.editorconfig`` between the file and the project root has a key that only
+   shfmt reads (``switch_case_indent``, ``binary_next_line``...), or the
+   setting ``format`` is true. ``indent_style`` alone does not count.
+3. ``shellcheck --severity=warning`` runs next, so its line numbers match the
+   formatted file. What it finds is handed back to Claude next to the tool
+   result (``"decision": "block"``). It never changes the file.
+4. A tool that is missing gives one note per session; one that fails or takes
+   too long gives a note. shfmt is never mentioned where it is not declared.
 
-``dotnet`` is looked up on PATH, and one that lives inside the project is never
-run. Its telemetry is turned off. Nothing is restored, installed or downloaded.
+Both run from the project root, so the project's ``.shellcheckrc`` and
+``.editorconfig`` apply. They are looked up on PATH, and one that lives inside
+the project is never run. Nothing is installed or downloaded.
 
-Settings: the ``"csharp"`` object in the project's ``.claude/working-bee.json``.
-``format``: false turns the hook off. ``report``: false formats and hands
-nothing back.
+Settings: the ``"shell"`` object in the project's ``.claude/working-bee.json``.
+``format``: true or false, instead of looking at ``.editorconfig``. ``report``:
+false hands nothing back and does not start shellcheck.
 
 The tool already ran, so this hook never blocks anything. Any unexpected error
 is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
@@ -172,3 +171,141 @@ Events:
 Without a person to ask (``claude -p``), "ask" means the call does not run.
 Any unexpected error lets the call through (fail-open); ``WORKING_BEE_DEBUG=1``
 re-raises.
+
+## typescript
+
+### `format_after_edit.py`
+
+PostToolUse hook for Edit and Write: the project's own ESLint, Prettier or Biome on the file just changed.
+
+1. ``eslint --fix``, then ``prettier --write``; or Biome (``check --write``) in
+   place of Prettier. Only on that file, and only the tools the project
+   configures: the nearest configuration of each tool, from the file's folder up
+   to the project root, decides, and the tool runs from that folder. No
+   configuration: nothing runs and nothing is said.
+2. Between Biome and Prettier the nearer configuration wins, and Biome wins a
+   tie. ESLint runs too, unless Biome's configuration is nearer than its own.
+3. Errors the tools cannot fix are handed back to Claude next to the tool result
+   (``"decision": "block"``), so it fixes them while the file is still fresh.
+   Warnings are not. A tool that fails or times out gives a note, and so does
+   ESLint when it cannot parse a TypeScript file because its ``.eslintrc`` sets
+   no parser for it.
+4. If a configured tool is not installed, Claude is told once per session, not on
+   every edit.
+
+The tool is the one in the nearest ``node_modules``: its JavaScript entry point,
+started with the ``node`` on PATH. Never ``npx``: nothing is downloaded.
+
+Files: ``.ts .tsx .js .jsx .mjs .cjs .mts .cts``, outside ``node_modules``.
+
+Settings: ``fix``, ``format`` and ``report``, all true by default, in the
+``"typescript"`` object of the project's ``.claude/working-bee.json``.
+``report: false`` hands nothing back, notes included.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
+## go
+
+### `gofmt_after_edit.py`
+
+PostToolUse hook for Edit and Write: gofmt formats the Go file just changed.
+
+1. ``gofmt`` gets the file on stdin, with no arguments, from the project root.
+   The file is written only when the result is different, with the line
+   endings it had. If it changed while gofmt was running, it is left alone.
+2. A syntax error is handed back to Claude next to the tool result
+   (``"decision": "block"``), so it fixes it while the file is still fresh.
+   The file stays as it is.
+3. If gofmt crashes, hangs or cannot start, or the file cannot be written,
+   Claude gets a note. If gofmt cannot be found, Claude is told once per
+   session, not on every edit.
+
+Which gofmt runs: the first one on PATH. Relative PATH entries and anything
+inside the project are skipped, so a repository cannot put its own there.
+The hook itself installs and downloads nothing. If that gofmt is a version
+manager's shim (asdf, mise, goenv), the shim picks the version: it may read the
+project's version file and, depending on its settings, install a missing one.
+
+Files in a ``vendor`` or ``testdata`` folder are left alone: vendored code is
+not ours, and test data may be badly formatted on purpose.
+
+Settings: the ``"go"`` object in the project's ``.claude/working-bee.json``.
+``format: false`` never writes the file, but syntax errors still go back.
+``report: false`` formats and hands nothing back. With both off, nothing runs.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
+## rust
+
+### `rustfmt_after_edit.py`
+
+PostToolUse hook for Edit and Write: rustfmt formats the Rust file just changed.
+
+1. ``rustfmt --edition <year>`` gets the file on stdin, from the file's folder,
+   so the project's ``rustfmt.toml`` applies and the child modules are not
+   touched. The file is written only when the result is different. CRLF line
+   endings and a byte order mark are kept. If the file changed while rustfmt
+   was running, it is left alone.
+2. A syntax error is handed back to Claude next to the tool result
+   (``"decision": "block"``), so it fixes it while the file is still fresh.
+   The file stays as it is. Rustfmt also reports a piece of code made for
+   ``include!()``: for "expected item", the message says so.
+3. If rustfmt crashes, hangs or cannot start, or the file cannot be written,
+   Claude gets a note. If rustfmt or its toolchain is missing, or one of the
+   two checks below stops it, Claude is told once per session, not on every
+   edit.
+
+Which files: ``.rs`` files with a ``Cargo.toml`` in their folder or above it,
+up to the project root. The edition comes from that manifest, or from its
+workspace. If it cannot be read, rustfmt does not run: a guess would report
+syntax errors that are not there.
+
+A module whose parent file declares it with ``#[rustfmt::skip]`` is not
+written, as with ``cargo fmt``, but its syntax errors still go back. Only the
+direct parent is checked.
+
+Which rustfmt runs: the first one on PATH. Relative PATH entries and anything
+inside the project are skipped, so a repository cannot put its own there.
+rustup's rustfmt picks the toolchain that a ``rust-toolchain`` file names. If
+such a file could name a folder (``path``), rustfmt does not run, because the
+program would come from there. ``RUSTUP_AUTO_INSTALL=0`` tells rustup not to
+download a missing toolchain; older versions may ignore it.
+
+Settings: the ``"rust"`` object in the project's ``.claude/working-bee.json``.
+``format: false`` never writes the file, but syntax errors still go back.
+``report: false`` formats and hands nothing back. With both off, nothing runs.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.
+
+## csharp
+
+### `csharpier_after_edit.py`
+
+PostToolUse hook for Edit and Write: CSharpier formats the C# file just changed, where the project declares it.
+
+1. Only ``.cs`` files inside the project, and only when a .NET tool manifest
+   (``.config/dotnet-tools.json`` or ``dotnet-tools.json``, from the file's
+   folder up to the project root) declares CSharpier. No declaration: silence.
+2. ``dotnet csharpier format`` runs from the manifest's folder, so the
+   project's version and configuration apply. Only CSharpier 1.x: another
+   version gives one note per session and nothing runs.
+3. A syntax error is handed back to Claude next to the tool result
+   (``"decision": "block"``), and the file is left as it was.
+4. No ``dotnet``, no compatible SDK, or a CSharpier that is not restored gives
+   one note per session. Any other failure gives a note. So does taking too
+   long: ``dotnet`` and the CSharpier it started are then stopped.
+5. A file that is not UTF-8 (or UTF-16 with a byte order mark) is left alone,
+   with one note per session: CSharpier would damage its accents.
+
+``dotnet`` is looked up on PATH, and one that lives inside the project is never
+run. Its telemetry is turned off. Nothing is restored, installed or downloaded.
+
+Settings: the ``"csharp"`` object in the project's ``.claude/working-bee.json``.
+``format``: false turns the hook off. ``report``: false formats and hands
+nothing back.
+
+The tool already ran, so this hook never blocks anything. Any unexpected error
+is ignored (fail-open); ``WORKING_BEE_DEBUG=1`` re-raises.

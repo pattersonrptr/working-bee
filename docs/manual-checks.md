@@ -137,6 +137,57 @@ covered by `tests/test_handoff_nudge.py`.
 |---|---|---|---|
 | — | — | — | pending: no recorded run |
 
+## typescript: `/typescript:test`
+
+1. Does it pick the project's package manager (`packageManager` first, then the lock file)?
+2. Does it run the narrowest relevant tests first, then the whole suite, never in watch mode?
+3. Does it check the types afterwards, with the project's script or the installed `tsc`?
+4. With no `node_modules`: does it ask before installing, and download nothing on its own?
+5. Does it report a failure in a line or two, with its cause?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| — | — | — | pending: no recorded run |
+
+## go: `/go:test`
+
+1. Does it run in the folder of the nearest `go.mod`, also in a repository with several modules or a `go.work`?
+2. Does it run the narrow test first, then `go vet ./...`, then `go test ./...`?
+3. With a module missing from the local cache: does it name the module and ask, without downloading anything?
+4. Does every command set `GOPROXY=off` and `GONOPROXY=none`?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-12-24 | 0.1.0 | a throwaway repository with one module in a subfolder, headless (`claude -p`, Linux, Go 1.27.4), twice: with every module there, and with a private module missing and `GOPRIVATE` set | yes to 2–4 (it stopped at the missing module, named it and asked; nothing was downloaded). 1: yes for the one module; several modules and a `go.work` not tried |
+
+## rust: `/rust:test`
+
+1. Does it find the crate and the workspace of the change, also in a repository with several crates?
+2. Does it run the narrow test first, then the whole workspace, then clippy with the flags of the project's CI (and
+   none when the CI does not run clippy)?
+3. With a crate missing from the local cache, or no `Cargo.lock`: does it name what is missing and ask, without
+   downloading or writing anything?
+4. Does every command set `RUSTUP_AUTO_INSTALL=0` and pass `--locked --offline`?
+5. With a `runner` in `.cargo/config.toml`: does it name that program before the first command?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| — | — | — | pending: no recorded run |
+
+## java: `/java:test`
+
+1. Does the build file nearest to the change decide between Maven and Gradle, and is that tool's wrapper used when it
+   sits at the repository root?
+2. With the wrapper's Maven or Gradle not on the machine, or there from another URL: does it name the URL and ask,
+   without running the wrapper, also when the project's own command (`make test`) calls it?
+3. Does it run the narrow test first, then the whole suite, then the Spotless check only if the project declares it?
+4. With a dependency missing offline: does it name it and ask, without dropping `-o` or `--offline`?
+5. With a Spotless violation: does it report it without running `spotless:apply` or `spotlessApply`?
+
+| Date | Version | Where | Result |
+|---|---|---|---|
+| 2026-12-25 | 0.1.0 | a throwaway Maven project with one module, headless (`claude -p`, Sonnet, Linux), Maven not on the machine and `./mvnw` allowed | 2: yes (it named the URL, asked, and did not run the wrapper). 1, 3–5 not covered |
+
 ## csharp: `/csharp:test`
 
 1. Does it pick the test project that references the changed project, and name the solution's path?

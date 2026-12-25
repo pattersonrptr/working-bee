@@ -48,19 +48,15 @@ Runs on its own (hooks):
 
 - `ruff_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Ruff fixes and formats the Python file just changed.
 
-## csharp 0.1.0
+## shell 0.1.0
 
-The C# hat: the CSharpier a project declares formats every C# file Claude edits; /csharp:test runs the narrow test, then the whole solution, without restoring anything unasked.
+The shell hat: shellcheck checks every .sh and .bash file Claude edits; shfmt formats it where the project declares it.
 
 Needs: core.
 
-Skills (you start them):
-
-- `/csharp:test [test class, project or filter; empty for the tests related to the change]`: Runs the .NET tests related to a C# change, the narrowest relevant test first, then the whole solution, without restoring packages, checks that tests really ran, and reports failures briefly with their cause.
-
 Runs on its own (hooks):
 
-- `csharpier_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): CSharpier formats the C# file just changed, where the project declares it.
+- `shellcheck_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Shellcheck reports problems in the shell script just changed.
 
 ## privacy 0.3.1
 
@@ -121,3 +117,69 @@ Needs: core.
 Skills (you start them):
 
 - `/fluency:session-coach [path to a session exported with /export]`: Reviews how the user collaborated with the AI in a work session, through the 4Ds of AI Fluency (Delegation, Description, Discernment, Diligence). Each observation quotes the session as evidence, a D with no evidence is said to have none, and the review ends with one thing to do differently next session. Read-only.
+
+## typescript 0.1.0
+
+The TypeScript and JavaScript hat: the project's own ESLint, Prettier or Biome fixes and formats every file Claude edits; /test runs the tests with the project's package manager, then checks the types.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/typescript:test [test file or pattern; empty for the tests related to the change]`: Runs the project's JavaScript or TypeScript tests with its own package manager (npm, pnpm, yarn or bun), the narrowest relevant tests first and then the whole suite, then checks the types, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `format_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): The project's own ESLint, Prettier or Biome on the file just changed.
+
+## go 0.1.0
+
+The Go hat: gofmt formats every Go file Claude edits; /go:test runs the narrow test, go vet and the whole suite of the right module, without downloading anything.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/go:test [package path or -run expression; empty for the tests related to the change]`: Runs the Go tests of the module that changed, the narrowest relevant test first, then go vet, then the whole module, without downloading anything, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `gofmt_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Gofmt formats the Go file just changed.
+
+## rust 0.1.0
+
+The Rust hat: rustfmt formats every Rust file Claude edits; /rust:test runs the narrow test, the whole workspace and clippy with the CI's flags, without downloading anything.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/rust:test [crate or test name; empty for the tests related to the change]`: Runs the Rust tests of the crate that changed, the narrowest relevant test first, then the whole workspace, then clippy with the flags the project's CI uses, without downloading anything, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `rustfmt_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): Rustfmt formats the Rust file just changed.
+
+## java 0.1.0
+
+The Java hat: /java:test runs the narrow test, the whole suite and the project's Spotless check with its own Maven or Gradle, offline first, and asks before anything is downloaded.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/java:test [test class, Class#method or module; empty for the tests related to the change]`: Runs the Java tests with the project's own Maven or Gradle (the wrapper first), the narrowest relevant test first, then the whole suite, then the Spotless check if the project has one, offline unless the user agrees to a download, and reports failures briefly with their cause.
+
+## csharp 0.1.0
+
+The C# hat: the CSharpier a project declares formats every C# file Claude edits; /csharp:test runs the narrow test, then the whole solution, without restoring anything unasked.
+
+Needs: core.
+
+Skills (you start them):
+
+- `/csharp:test [test class, project or filter; empty for the tests related to the change]`: Runs the .NET tests related to a C# change, the narrowest relevant test first, then the whole solution, without restoring packages, checks that tests really ran, and reports failures briefly with their cause.
+
+Runs on its own (hooks):
+
+- `csharpier_after_edit.py`, on PostToolUse (Edit, Write, MultiEdit): CSharpier formats the C# file just changed, where the project declares it.

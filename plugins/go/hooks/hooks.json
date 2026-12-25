@@ -1,0 +1,17 @@
+{
+  "description": "working-bee go: gofmt formats each Go file Claude edits, and hands back syntax errors.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" gofmt_after_edit.py",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
